@@ -116,6 +116,7 @@ header,.hero{background:#a81b4a linear-gradient(105deg,#d8343f,#b01c4c 48%,#6d12
 .ls b{background:var(--gold);color:#2a1019}.ls [aria-current] b{background:#2a1019;color:#ffe2a0}
 .sheet{--bg:#fff;--ink:#2a1019;--soft:#6a3f52;--pink:#fbdfe9;--line:#e3c48e;--cob:#a81b4a;--cobink:#fff;color:#2a1019;color-scheme:light}
 .sheet{background:linear-gradient(160deg,#fff,#fff6ee 60%,#fbe9ee);border:0;box-shadow:0 0 0 2px #fff0c4,0 0 0 5px #d99a35,0 0 0 6px #7d4d12,0 26px 50px -18px #000}
+.stp{font-size:19px;margin-top:20px}.tps{margin-top:12px}.tm{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:18px;background:var(--gold);color:#2a1019;font-weight:700}.tps button{background:linear-gradient(#fff,#e4e6ff);color:#1b1650;box-shadow:0 0 0 1.5px #aab2f0}.tps [aria-pressed=true]{background:var(--gold);color:#2a1019}
 .sheet .chips button,.sheet .quiz button:not(.btn),.quiz button:not(.btn){background:linear-gradient(#fff,#fbdfe9);box-shadow:0 0 0 1.5px #e6a9c0;color:#2a1019;font-weight:500}.sheet .chips [aria-pressed=true]{background:linear-gradient(#c92458,#8b1246);color:#fff;box-shadow:0 0 0 2px #e2b052}
 .sheet .quiz .ok,.quiz .ok{background:linear-gradient(#2f9a62,#1c6b42);color:#fff}
 .gb div{border-color:#e3b9c8;background:#fff}.gb div+div{background:linear-gradient(#fff3d2,#ffe2a0);border-color:#d99a35}

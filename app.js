@@ -39,22 +39,361 @@ const level=()=>1;
 const pic=(o,alt='',raw='')=>`<img src="${A}img/${o}${raw}.webp" width="1000" height="750" alt="${alt}">`;
 
 /* ---------- content: every item is [ru, uz] ---------- */
+// Blogger answers by topic, same order as the topics in C.blog.r[0].w. sc = script of Monday's reel, fr = opening lines, cap = caption, st = stories, ho = ideas for the five HOL dates, why = first frame.
+const HOL=[['1 января, Новый год','1-yanvar, Yangi yil','1 January, New Year'],['14 января, День защитников Родины','14-yanvar, Vatan himoyachilari kuni','14 January, Defenders’ Day'],['8 марта, Женский день','8-mart, Xotin-qizlar kuni','8 March, Women’s Day'],['Около 10 марта, Рамазан хайит, точную дату объявят позже','10-mart atrofida, Ramazon hayiti, aniq sana keyinroq e’lon qilinadi','Around 10 March, Eid al-Fitr, the exact date is announced later'],['21 марта, Навруз','21-mart, Navro‘z','21 March, Navruz']];
+const BLOG=[
+{ru:{sc:`0–3 с. Купюры на столе. «Ужин на всю семью за пятьдесят тысяч?»
+3–8 с. Продукты крупно, рядом цены.
+8–15 с. Быстрая нарезка, казан, пар.
+15–18 с. Полная тарелка. «Хватило всем».
+18–20 с. «Какую сумму взять завтра?»`,fr:`1. Пятьдесят тысяч, четверо голодных, один казан.
+2. Осталось десять минут до прихода гостей.
+3. Угадайте, что идёт дальше.
+4. Один продукт, три блюда.
+5. Сколько это стоит на базаре и в кафе?
+6. Вот что бывает, если не дать тесту отдохнуть.`,cap:`Пятьдесят тысяч сумов, четверо голодных и один казан. Напишите в комментариях сумму, на которую приготовить завтра.
+
+#рецепты #ташкент #ужин #бюджетно`,st:`1. Фото стола и вопрос: «Кто уже позавтракал?»
+2. Пять секунд, как режете овощи, без слов.
+3. Опрос: «Острое или нет?»
+4. Готовое блюдо и цена продуктов.
+5. «Пришлите фото своего ужина, лучшие покажу завтра».`,ho:['три салата, которые готовят заранее','плов для папы, готовят дети','завтрак маме за 15 минут','как накрывают стол в вашей семье','сумаляк от казана до пиалы'],why:'Начните с готового блюда крупным планом: пар, хруст, разрез. Продукты и нарезку покажите после.'},
+uz:{sc:`0–3 s. Stol ustida pul. «Ellik mingga butun oilaga kechki ovqat?»
+3–8 s. Mahsulotlar yaqindan, yonida narxi.
+8–15 s. Tez to‘g‘rash, qozon, bug‘.
+15–18 s. To‘la likopcha. «Hammaga yetdi».
+18–20 s. «Ertaga qancha pulga pishiray?»`,fr:`1. Ellik ming so‘m, to‘rt kishi, bitta qozon.
+2. Mehmonlar kelishiga o‘n daqiqa qoldi.
+3. Endi nima solinishini toping.
+4. Bitta masalliq, uchta taom.
+5. Bu bozorda qancha, kafeda qancha?
+6. Xamirga dam bermasangiz, mana nima bo‘ladi.`,cap:`Ellik ming so‘m, to‘rt kishi va bitta qozon. Ertaga qancha pulga pishiray? Izohda yozing.
+
+#retsept #toshkent #kechkiovqat #tejamkor`,st:`1. Stol surati va savol: «Kim nonushta qilib bo‘ldi?»
+2. Besh soniya sabzavot to‘g‘raysiz, so‘zsiz.
+3. So‘rovnoma: «Achchiqmi yoki yo‘qmi?»
+4. Tayyor taom va masalliqlar narxi.
+5. «Kechki ovqatingiz suratini yuboring, eng yaxshilarini ertaga ko‘rsataman».`,ho:['oldindan tayyorlanadigan uchta salat','dadamga palov, bolalar pishiradi','onamga 15 daqiqada nonushta','oilangizda dasturxon qanday tuzaladi','sumalak qozondan piyolagacha'],why:'Tayyor taomni yaqindan ko‘rsatib boshlang: bug‘, qarsillash, kesilgan joyi. Masalliq va to‘g‘rashni keyin ko‘rsating.'},
+en:{sc:`0–3 s. Banknotes on the table. “Dinner for the whole family for fifty thousand?”
+3–8 s. Close-ups of the ingredients with their prices.
+8–15 s. Quick chopping, the cauldron, steam.
+15–18 s. A full plate. “Enough for everyone.”
+18–20 s. “How much should I spend tomorrow?”`,fr:`1. Fifty thousand soum, four hungry people, one pot.
+2. Ten minutes until the guests arrive.
+3. Guess what goes in next.
+4. One ingredient, three dishes.
+5. What does this cost at the bazaar and in a café?
+6. This is what happens if you don’t rest the dough.`,cap:`Fifty thousand soum, four hungry people and one pot. Tell me in the comments how much I should spend tomorrow.
+
+#recipes #tashkent #dinner #budgetmeals`,st:`1. A photo of the table and a question: “Who’s had breakfast?”
+2. Five seconds of chopping vegetables, no words.
+3. A poll: “Spicy or not?”
+4. The finished dish and what it cost.
+5. “Send me a photo of your dinner, I’ll show the best ones tomorrow.”`,ho:['three salads you can make ahead','plov for dad, cooked by the kids','breakfast for mum in 15 minutes','how your family sets the table','sumalak from the cauldron to the bowl'],why:'Open with the finished dish up close: steam, crunch, the cut. Show the ingredients and chopping after that.'}},
+{ru:{sc:`0–3 с. Лицо без макияжа, рядом часы. «До выхода семь минут».
+3–8 с. Тон и консилер, движения быстрые, камера близко.
+8–14 с. Брови, тушь, румяна. На экране идёт время.
+14–17 с. Поворот к окну, готовый образ.
+17–20 с. «Сколько минут уходит у вас?»`,fr:`1. Семь минут до выхода, начинаем.
+2. Этот шаг пропускают почти все.
+3. Одна половина лица с базой, вторая без.
+4. Три средства, больше ничего не нужно.
+5. Почему тон скатывается к обеду?
+6. Кисть за двадцать тысяч против кисти за двести.`,cap:`Семь минут, пять средств и выход из дома вовремя. Что из этого вы пропускаете по утрам?
+
+#макияж #ташкент #утро #бьютисоветы`,st:`1. Косметичка на столе и вопрос: «Что лишнее?»
+2. Утренний уход, пять секунд на шаг.
+3. Опрос: «Матовая помада или блеск?»
+4. До и после при одном и том же свете.
+5. «Задайте вопрос об уходе, отвечу вечером».`,ho:['блестящий макияж, который не осыпается','уход для мужчин в подарок, три средства','образ для мамы за 10 минут','лёгкий макияж для гостей','весенний образ к платью из атласа'],why:'Покажите готовый образ или половину лица «до», половину «после». Средства на столе покажите позже.'},
+uz:{sc:`0–3 s. Makiyajsiz yuz, yonida soat. «Chiqishga yetti daqiqa qoldi».
+3–8 s. Ton va konsiler, harakatlar tez, kamera yaqin.
+8–14 s. Qosh, tush, rumyana. Ekranda vaqt ketyapti.
+14–17 s. Derazaga burilish, tayyor obraz.
+17–20 s. «Sizga necha daqiqa kerak bo‘ladi?»`,fr:`1. Chiqishga yetti daqiqa, boshladik.
+2. Bu qadamni deyarli hamma tashlab ketadi.
+3. Yuzning bir tomoni bazali, ikkinchisi bazasiz.
+4. Uchta vosita, boshqa hech narsa kerak emas.
+5. Nega ton tushgacha yig‘ilib qoladi?
+6. Yigirma minglik mo‘yqalam va ikki yuz minglik mo‘yqalam.`,cap:`Yetti daqiqa, beshta vosita va uydan o‘z vaqtida chiqish. Ertalab shulardan qaysi birini tashlab ketasiz?
+
+#makiyaj #toshkent #ertalab #gozallik`,st:`1. Stolda kosmetichka va savol: «Qaysi biri ortiqcha?»
+2. Ertalabki parvarish, har qadamga besh soniya.
+3. So‘rovnoma: «Mat pomadami yoki blesk?»
+4. Bir xil yorug‘likda oldin va keyin.
+5. «Parvarish haqida savol bering, kechqurun javob beraman».`,ho:['to‘kilmaydigan yaltiroq makiyaj','erkaklarga sovg‘a, uchta parvarish vositasi','onam uchun 10 daqiqada obraz','mehmonga borish uchun yengil makiyaj','atlas ko‘ylakka mos bahorgi obraz'],why:'Tayyor obrazni yoki yuzning yarmi «oldin», yarmi «keyin» holatini ko‘rsating. Stoldagi vositalarni keyinroq ko‘rsatasiz.'},
+en:{sc:`0–3 s. A bare face, a clock beside it. “Seven minutes until I leave.”
+3–8 s. Foundation and concealer, quick moves, camera close.
+8–14 s. Brows, mascara, blush. A timer runs on screen.
+14–17 s. A turn to the window, the finished look.
+17–20 s. “How many minutes do you need?”`,fr:`1. Seven minutes until I leave, let’s go.
+2. Almost everyone skips this step.
+3. Half my face with primer, half without.
+4. Three products, that’s all you need.
+5. Why does foundation gather by lunchtime?
+6. A twenty-thousand brush against a two-hundred-thousand one.`,cap:`Seven minutes, five products and out of the door on time. Which one do you skip in the morning?
+
+#makeup #tashkent #morning #beautytips`,st:`1. A make-up bag on the table and a question: “What doesn’t belong?”
+2. Morning skincare, five seconds a step.
+3. A poll: “Matte lipstick or gloss?”
+4. Before and after in the same light.
+5. “Ask me about skincare, I’ll answer tonight.”`,ho:['glitter make-up that stays put','a skincare gift for men, three products','a look for mum in 10 minutes','light make-up for visiting family','a spring look to match an atlas dress'],why:'Show the finished look, or half the face “before” and half “after”. Keep the products on the table for later.'}},
+{ru:{sc:`0–3 с. Закрытая коробка на столе. «Приехало сегодня утром».
+3–7 с. Разрезаете скотч, крупно руки и бумага.
+7–14 с. Достаёте три вещи, каждую две секунды, цена на экране.
+14–17 с. Любимая вещь отдельно, близко.
+17–20 с. «Какую отложить для вас?»`,fr:`1. Эту коробку мы ждали три недели.
+2. Одну вещь из этой партии мы оставили бы себе.
+3. Что можно взять до ста тысяч?
+4. Покажу брак, который мы вернули.
+5. Два одинаковых товара, разная цена. Почему?
+6. Собираем заказ, который уезжает через час.`,cap:`Новая партия уже на полках. Напишите номер вещи из видео, пришлём цену и размеры.
+
+#новинки #ташкент #магазин #доставка`,st:`1. Закрытая коробка и вопрос: «Что внутри?»
+2. Распаковка, пять секунд.
+3. Опрос: «Синяя или зелёная?»
+4. Вещь на вас или в интерьере, цена на экране.
+5. «Ответьте на сторис, отложим до вечера».`,ho:['подарки до ста тысяч, подборка','три подарка для папы и брата','подарок маме с бесплатной упаковкой','что принести в гости, если не знаете вкус','новая посуда к праздничному столу'],why:'Начните с самой красивой вещи и цены. Полку, вывеску и коробку покажите после.'},
+uz:{sc:`0–3 s. Stolda yopiq quti. «Bugun ertalab keldi».
+3–7 s. Skotchni kesasiz, qo‘l va qog‘oz yaqindan.
+7–14 s. Uchta narsani olasiz, har biriga ikki soniya, narxi ekranda.
+14–17 s. Eng yoqqan narsa alohida, yaqindan.
+17–20 s. «Sizga qaysi birini olib qo‘yay?»`,fr:`1. Bu qutini uch hafta kutdik.
+2. Shu partiyadan bittasini o‘zimizga olib qolardik.
+3. Yuz minggacha nima olsa bo‘ladi?
+4. Qaytarib yuborgan brakni ko‘rsataman.
+5. Ikkita bir xil tovar, narxi har xil. Nega?
+6. Bir soatdan keyin ketadigan buyurtmani yig‘amiz.`,cap:`Yangi tovarlar javonda. Videodagi buyum raqamini yozing, narxi va o‘lchamlarini yuboramiz.
+
+#yangiliklar #toshkent #dokon #yetkazibberish`,st:`1. Yopiq quti va savol: «Ichida nima bor?»
+2. Qutini ochish, besh soniya.
+3. So‘rovnoma: «Ko‘kmi yoki yashil?»
+4. Buyum o‘zingizda yoki xonada, narxi ekranda.
+5. «Storisga javob yozing, kechgacha olib qo‘yamiz».`,ho:['yuz minggacha sovg‘alar to‘plami','ota va akaga uchta sovg‘a','onaga sovg‘a, qadoqlash bepul','didini bilmasangiz, mehmonga nima olib borish kerak','bayram dasturxoni uchun yangi idishlar'],why:'Eng chiroyli buyum va narxidan boshlang. Javon, peshlavha va qutini keyin ko‘rsating.'},
+en:{sc:`0–3 s. A closed box on the table. “This came in this morning.”
+3–7 s. You cut the tape, hands and paper up close.
+7–14 s. Three items come out, two seconds each, price on screen.
+14–17 s. Your favourite on its own, close.
+17–20 s. “Which one shall I put aside for you?”`,fr:`1. We waited three weeks for this box.
+2. There’s one thing in this batch we’d keep for ourselves.
+3. What can you get for under a hundred thousand?
+4. Here’s the faulty item we sent back.
+5. Two identical products, two prices. Why?
+6. Packing an order that leaves in an hour.`,cap:`The new delivery is on the shelves. Send us the number of the item in the video and we’ll reply with the price and sizes.
+
+#newin #tashkent #shop #delivery`,st:`1. A closed box and a question: “What’s inside?”
+2. Unpacking, five seconds.
+3. A poll: “Blue or green?”
+4. The item on you or at home, price on screen.
+5. “Reply to this story and we’ll hold it until tonight.”`,ho:['gifts under a hundred thousand','three gifts for a father or brother','a gift for mum with free wrapping','what to bring when you don’t know their taste','new tableware for the festive table'],why:'Open with the most beautiful item and its price. Show the shelf, the sign and the box afterwards.'}},
+{ru:{sc:`0–3 с. Коврик у кровати, таймер на 5:00. «Инвентарь не нужен».
+3–7 с. Приседания, вид сбоку.
+7–11 с. Отжимания от стола, показываете и лёгкий вариант.
+11–16 с. Планка, на экране бегут секунды.
+16–20 с. Таймер звенит. «Кто завтра со мной?»`,fr:`1. Пять минут, коврик и никаких отговорок.
+2. Колени болят после приседаний? Проверьте вот это.
+3. Первая тренировка и десятая, найдите разницу.
+4. Самое сложное упражнение стоит в начале.
+5. Планка, тридцать секунд. Засекаем вместе.
+6. Зал не нужен, хватит стула.`,cap:`Пять минут утром, без зала и инвентаря. Новичкам: делайте в своём темпе и остановитесь, если больно. Отметьте друга, с которым начнёте завтра.
+
+#тренировкадома #ташкент #зарядка #спорт`,st:`1. Кроссовки у двери и вопрос: «Идём?»
+2. Разминка, пять секунд, без слов.
+3. Опрос: «Утром или вечером?»
+4. Одно упражнение: как правильно и как нет.
+5. «Напишите, сколько продержались в планке».`,ho:['тренировка на 10 минут после застолья','отжимания вместе с папой или братом','зарядка с мамой, стул вместо тренажёра','лёгкая прогулка вместо зала','игры во дворе всей семьёй'],why:'Начните с движения: прыжок, планка, таймер. Рассказ о себе и о программе оставьте на конец.'},
+uz:{sc:`0–3 s. Karavot yonida gilamcha, taymer 5:00. «Jihoz kerak emas».
+3–7 s. O‘tirib-turish, yon tomondan.
+7–11 s. Stolga tayanib otjimaniye, yengil usulini ham ko‘rsatasiz.
+11–16 s. Planka, ekranda soniyalar yuradi.
+16–20 s. Taymer jiringlaydi. «Ertaga kim men bilan?»`,fr:`1. Besh daqiqa, gilamcha va hech qanday bahona yo‘q.
+2. O‘tirib-turgandan keyin tizza og‘riydimi? Mana buni tekshiring.
+3. Birinchi va o‘ninchi mashg‘ulot, farqini toping.
+4. Eng qiyin mashq boshida turadi.
+5. Planka, o‘ttiz soniya. Birga vaqt olamiz.
+6. Zal shart emas, stul yetadi.`,cap:`Ertalab besh daqiqa, zalsiz va jihozsiz. Yangi boshlaganlarga: o‘z tezligingizda bajaring, og‘risa to‘xtang. Ertaga birga boshlaydigan do‘stingizni belgilang.
+
+#uydamashq #toshkent #badantarbiya #sport`,st:`1. Eshik oldida krossovka va savol: «Ketdikmi?»
+2. Qizishish mashqi, besh soniya, so‘zsiz.
+3. So‘rovnoma: «Ertalabmi yoki kechqurun?»
+4. Bitta mashq: to‘g‘ri va noto‘g‘ri usuli.
+5. «Plankada necha soniya turdingiz, yozing».`,ho:['bayram dasturxonidan keyin 10 daqiqalik mashq','ota yoki aka bilan birga otjimaniye','ona bilan badantarbiya, trenajyor o‘rniga stul','zal o‘rniga yengil sayr','butun oila bilan hovlidagi o‘yinlar'],why:'Harakatdan boshlang: sakrash, planka, taymer. O‘zingiz va dastur haqidagi gapni oxiriga qoldiring.'},
+en:{sc:`0–3 s. A mat by the bed, a timer at 5:00. “No equipment.”
+3–7 s. Squats, filmed from the side.
+7–11 s. Push-ups against a table, with an easier version.
+11–16 s. Plank, seconds running on screen.
+16–20 s. The timer rings. “Who’s joining me tomorrow?”`,fr:`1. Five minutes, a mat and no excuses.
+2. Knees hurt after squats? Check this.
+3. Workout one and workout ten, spot the difference.
+4. The hardest exercise comes first.
+5. Plank, thirty seconds. Let’s time it together.
+6. You don’t need a gym, a chair will do.`,cap:`Five minutes in the morning, no gym, no equipment. New to this? Go at your own pace and stop if it hurts. Tag a friend who’ll start with you tomorrow.
+
+#homeworkout #tashkent #morningexercise #sport`,st:`1. Trainers by the door and a question: “Shall we?”
+2. A warm-up, five seconds, no words.
+3. A poll: “Morning or evening?”
+4. One exercise: the right way and the wrong way.
+5. “Tell me how long you held the plank.”`,ho:['a 10-minute workout after the feast','push-ups with your dad or brother','morning exercises with mum, a chair for equipment','a gentle walk instead of the gym','garden games for the whole family'],why:'Open with movement: a jump, a plank, a timer. Leave the talk about yourself and the programme for the end.'}},
+{ru:{sc:`0–3 с. Окно поезда или машины, рассвет. «Один день в Самарканде».
+3–8 с. Три места, по полторы секунды каждое.
+8–13 с. Еда крупно и цена на экране.
+13–17 с. Тихий кадр: узор, тень, шаги.
+17–20 с. «Сколько стоил день, смотрите в подписи».`,fr:`1. Выехали в шесть утра, вернулись к ужину.
+2. Весь день стоил меньше, чем вы думаете.
+3. Сюда туристы обычно не доходят.
+4. Одну вещь мы зря не взяли с собой.
+5. Горы за один день, без палатки. Реально?
+6. Этот вид открывается через десять минут пути.`,cap:`Самарканд за один день: дорога, обед и три места без спешки. Вышло [ваша сумма] на человека. Куда поехать в следующий раз?
+
+#самарканд #узбекистан #путешествия #выходные`,st:`1. Рюкзак и вопрос: «Что забыли положить?»
+2. Дорога, пять секунд из окна.
+3. Опрос: «Горы или озеро?»
+4. Обед в пути и его цена.
+5. «Посоветуйте место на выходные, съезжу и покажу».`,ho:['куда съездить на один день, если холодно','поездка с папой: рыбалка или горы','мамин выходной: парк, чай, фото','к родным в другой город, дорога в кадрах','первые цветы, где их увидеть'],why:'Поставьте самый красивый вид первым кадром. Сборы и дорогу покажите после него.'},
+uz:{sc:`0–3 s. Poyezd yoki mashina oynasi, tong. «Samarqandda bir kun».
+3–8 s. Uchta joy, har biriga bir yarim soniya.
+8–13 s. Taom yaqindan, narxi ekranda.
+13–17 s. Sokin kadr: naqsh, soya, qadamlar.
+17–20 s. «Bir kun qanchaga tushgani matnda».`,fr:`1. Ertalab oltida chiqdik, kechki ovqatga qaytdik.
+2. Butun kun siz o‘ylagandan arzonga tushdi.
+3. Bu yerga sayyohlar odatda yetib kelmaydi.
+4. Bitta narsani olmaganimizga afsuslandik.
+5. Bir kunda toqqa, chodirsiz. Bo‘ladimi?
+6. Bu manzara o‘n daqiqalik yo‘ldan keyin ochiladi.`,cap:`Samarqand bir kunda: yo‘l, tushlik va shoshilmasdan uchta joy. Bir kishiga [sizning summangiz] ketdi. Keyingi safar qayerga boraylik?
+
+#samarqand #ozbekiston #sayohat #damolish`,st:`1. Ryukzak va savol: «Nimani unutdim?»
+2. Yo‘l, oynadan besh soniya.
+3. So‘rovnoma: «Tog‘mi yoki ko‘lmi?»
+4. Yo‘ldagi tushlik va narxi.
+5. «Dam olish kuniga joy tavsiya qiling, borib ko‘rsataman».`,ho:['sovuqda bir kunga qayerga borish mumkin','ota bilan sayohat: baliq ovi yoki tog‘','onaning dam olish kuni: bog‘, choy, surat','boshqa shahardagi qarindoshlarga, yo‘l kadrlarda','birinchi gullarni qayerda ko‘rish mumkin'],why:'Eng chiroyli manzarani birinchi kadrga qo‘ying. Yig‘inish va yo‘lni undan keyin ko‘rsating.'},
+en:{sc:`0–3 s. A train or car window at dawn. “One day in Samarkand.”
+3–8 s. Three places, a second and a half each.
+8–13 s. The food up close, its price on screen.
+13–17 s. A quiet shot: a pattern, a shadow, footsteps.
+17–20 s. “What the day cost is in the caption.”`,fr:`1. We left at six and were back for dinner.
+2. The whole day cost less than you’d think.
+3. Tourists don’t usually make it this far.
+4. There’s one thing we should have packed.
+5. The mountains in a day, no tent. Possible?
+6. This view is a ten-minute walk away.`,cap:`Samarkand in a day: the journey, lunch and three places without rushing. It came to [your total] per person. Where should I go next?
+
+#samarkand #uzbekistan #travel #weekend`,st:`1. A backpack and a question: “What did I forget?”
+2. The road, five seconds from the window.
+3. A poll: “Mountains or a lake?”
+4. Lunch on the way and its price.
+5. “Suggest a place for the weekend, I’ll go and show you.”`,ho:['where to go for a day when it’s cold','a trip with dad: fishing or mountains','mum’s day off: a park, tea, photos','visiting family in another city, the journey in shots','the first flowers and where to see them'],why:'Put the most beautiful view in the first frame. Show the packing and the road after it.'}},
+{ru:{sc:`0–3 с. Будильник и кружка. «Мой рабочий день за двадцать секунд».
+3–8 с. Дорога и рабочее место, быстрые кадры.
+8–14 с. Самое интересное дело дня, руки крупно.
+14–17 с. Что пошло не так и как решили.
+17–20 с. «А кем работаете вы?»`,fr:`1. Об этом в моей профессии молчат.
+2. Мой рабочий день начинается не с кофе.
+3. Ошибка новичка, которую видно сразу.
+4. Что лежит в моей рабочей сумке?
+5. Три вопроса, которые задают на каждом собеседовании.
+6. Сколько на самом деле длится мой обед?`,cap:`Один обычный рабочий день, без прикрас. Спросите в комментариях о моей профессии, на самый частый вопрос отвечу в следующем видео.
+
+#работа #ташкент #профессия #карьера`,st:`1. Рабочий стол и вопрос: «Кем я работаю?»
+2. Пять секунд процесса, без лиц коллег.
+3. Опрос: «Офис или работа на выезде?»
+4. Инструмент дня и зачем он нужен.
+5. «Задайте вопрос о профессии, отвечу вечером».`,ho:['итоги года на работе в девяти кадрах','профессия отца или деда, короткая история','женщины нашей команды, по одному кадру, с их согласия','как поздравить коллег, готовый текст','субботник или украшение офиса за 20 секунд'],why:'Начните с самого необычного момента работы. Дорогу и рабочий стол покажите после него.'},
+uz:{sc:`0–3 s. Budilnik va krujka. «Ish kunim yigirma soniyada».
+3–8 s. Yo‘l va ish joyi, tez kadrlar.
+8–14 s. Kunning eng qiziq ishi, qo‘llar yaqindan.
+14–17 s. Nima chappa ketdi va qanday hal qildik.
+17–20 s. «Siz kim bo‘lib ishlaysiz?»`,fr:`1. Kasbimda bu haqda gapirishmaydi.
+2. Ish kunim qahvadan boshlanmaydi.
+3. Yangi boshlovchining darrov ko‘rinadigan xatosi.
+4. Ish sumkamda nima bor?
+5. Har bir suhbatda beriladigan uchta savol.
+6. Tushligim aslida necha daqiqa davom etadi?`,cap:`Oddiy bir ish kuni, bezaksiz. Kasbim haqida izohda savol bering, eng ko‘p berilganiga keyingi videoda javob beraman.
+
+#ish #toshkent #kasb #karyera`,st:`1. Ish stoli va savol: «Men kim bo‘lib ishlayman?»
+2. Besh soniya jarayon, hamkasblarning yuzisiz.
+3. So‘rovnoma: «Ofismi yoki ko‘chma ish?»
+4. Kun asbobi va u nimaga kerak.
+5. «Kasbim haqida savol bering, kechqurun javob beraman».`,ho:['ishdagi yil yakuni to‘qqiz kadrda','ota yoki bobo kasbi, qisqa hikoya','jamoamiz ayollari, bittadan kadr, roziligi bilan','hamkasblarni qanday tabriklash, tayyor matn','hashar yoki ofisni bezash 20 soniyada'],why:'Ishning eng noodatiy lahzasidan boshlang. Yo‘l va ish stolini undan keyin ko‘rsating.'},
+en:{sc:`0–3 s. An alarm clock and a mug. “My working day in twenty seconds.”
+3–8 s. The commute and the workplace, quick shots.
+8–14 s. The most interesting job of the day, hands up close.
+14–17 s. What went wrong and how it was fixed.
+17–20 s. “What do you do for a living?”`,fr:`1. Nobody in my job talks about this.
+2. My working day doesn’t start with coffee.
+3. A beginner’s mistake you can spot at once.
+4. What’s in my work bag?
+5. Three questions they ask at every interview.
+6. How long is my lunch break really?`,cap:`One ordinary working day, nothing polished. Ask about my job in the comments and I’ll answer the most common question in the next video.
+
+#work #tashkent #myjob #career`,st:`1. A desk and a question: “What’s my job?”
+2. Five seconds of the process, no colleagues’ faces.
+3. A poll: “Office or out on site?”
+4. Tool of the day and what it’s for.
+5. “Ask me about my job, I’ll answer tonight.”`,ho:['your year at work in nine shots','your father’s or grandfather’s job, a short story','the women on our team, one shot each, with their consent','how to congratulate colleagues, a ready text','a clean-up day or decorating the office in 20 seconds'],why:'Open with the most unusual moment of your job. Show the commute and the desk after it.'}},
+{ru:{sc:`0–3 с. Часы 7:50, портфель на полу. «До школы десять минут».
+3–8 с. Завтрак, форма, поиски второго носка.
+8–13 с. Собираем портфель по списку на двери.
+13–17 с. Дверь закрывается, тишина.
+17–20 с. «Что вы забываете чаще всего?»`,fr:`1. Десять минут до школы, а носок один.
+2. Этот список на двери спас наши утра.
+3. Что ребёнок отвечает на вопрос «как дела в школе?»
+4. Пять игр, для которых хватит стола и бумаги.
+5. Бабушка делает это быстрее всех нас.
+6. Вечер без телефона, пробуем всей семьёй.`,cap:`Наш способ собраться в школу за десять минут: список на двери и портфель с вечера. А что помогает вам? Поделитесь, пригодится всем родителям.
+
+#семья #ташкент #школа #мамыипапы`,st:`1. Утренняя кухня и вопрос: «Кто уже встал?»
+2. Пять секунд сборов, лицо ребёнка можно не показывать.
+3. Опрос: «Портфель с вечера или утром?»
+4. Рисунок или поделка дня.
+5. «Во что вы играете дома? Соберу список».`,ho:['ёлочная игрушка из бумаги с ребёнком','подарок папе своими руками','письмо маме, читаем вслух','как дети помогают накрывать на стол','сажаем цветок и ведём дневник роста'],why:'Начните со смешного или узнаваемого момента: один носок, пустой портфель. Объяснения дайте потом.'},
+uz:{sc:`0–3 s. Soat 7:50, sumka polda. «Maktabgacha o‘n daqiqa».
+3–8 s. Nonushta, forma, ikkinchi paypoqni qidirish.
+8–13 s. Eshikdagi ro‘yxat bo‘yicha sumkani yig‘amiz.
+13–17 s. Eshik yopiladi, jimlik.
+17–20 s. «Siz ko‘pincha nimani unutasiz?»`,fr:`1. Maktabgacha o‘n daqiqa, paypoq esa bitta.
+2. Eshikdagi shu ro‘yxat ertalablarimizni qutqardi.
+3. «Maktabda ishlar qanday?» degan savolga bola nima deydi?
+4. Stol va qog‘oz yetadigan beshta o‘yin.
+5. Buvim buni hammamizdan tez qiladi.
+6. Telefonsiz oqshom, butun oila sinab ko‘ramiz.`,cap:`Maktabga o‘n daqiqada tayyorlanish usulimiz: eshikdagi ro‘yxat va kechqurun yig‘ilgan sumka. Sizga nima yordam beradi? Yozing, hamma ota-onalarga foydasi tegadi.
+
+#oila #toshkent #maktab #otaonalar`,st:`1. Ertalabki oshxona va savol: «Kim uyg‘ondi?»
+2. Besh soniya tayyorgarlik, bolaning yuzini ko‘rsatmasa ham bo‘ladi.
+3. So‘rovnoma: «Sumka kechqurunmi yoki ertalab?»
+4. Kun rasmi yoki qo‘l ishi.
+5. «Uyda nima o‘ynaysizlar? Ro‘yxat tuzaman».`,ho:['bola bilan qog‘ozdan archa o‘yinchog‘i','otaga qo‘lbola sovg‘a','onaga xat, ovoz chiqarib o‘qiymiz','bolalar dasturxon tuzashga qanday yordam beradi','gul ekamiz va o‘sish kundaligini yuritamiz'],why:'Kulgili yoki tanish lahzadan boshlang: bitta paypoq, bo‘sh sumka. Tushuntirishni keyin bering.'},
+en:{sc:`0–3 s. The clock says 7:50, a school bag on the floor. “Ten minutes until school.”
+3–8 s. Breakfast, uniform, the hunt for the second sock.
+8–13 s. Packing the bag from a list on the door.
+13–17 s. The door closes, silence.
+17–20 s. “What do you forget most often?”`,fr:`1. Ten minutes until school and only one sock.
+2. This list on the door saved our mornings.
+3. What a child says when you ask “how was school?”
+4. Five games that need only a table and paper.
+5. Grandma does this faster than any of us.
+6. An evening without phones, the whole family tries it.`,cap:`How we get ready for school in ten minutes: a list on the door and the bag packed the night before. What helps you? Share it, other parents will thank you.
+
+#family #tashkent #school #parents`,st:`1. The kitchen in the morning and a question: “Who’s up?”
+2. Five seconds of getting ready, you don’t have to show your child’s face.
+3. A poll: “Pack the bag at night or in the morning?”
+4. Drawing or craft of the day.
+5. “What do you play at home? I’ll make a list.”`,ho:['a paper tree decoration made with your child','a handmade gift for dad','a letter to mum, read aloud','how children help to set the table','planting a flower and keeping a growth diary'],why:'Open with a funny, familiar moment: one sock, an empty bag. Explain things afterwards.'}}];
 const C={
-blog:{n:['Блогер','Bloger','Blogger'],d:['План недели, сценарий по секундам, подпись и разбор ролика','Haftalik reja, soniyama-soniya ssenariy, matn va rolik tahlili','A weekly plan, second-by-second scripts, captions and clip reviews'],bot:'kreator_assistant_bot',r:[
-{q:['План постов на неделю по моей теме','Mavzuim bo‘yicha haftalik reja','A week of posts for my topic'],w:[
+blog:{n:['Блогер','Bloger','Blogger'],d:['Выберите свою тему, и всё ниже будет про неё: план, сценарий, подпись, сторис','Mavzuingizni tanlang, pastdagi hammasi shu haqda bo‘ladi: reja, ssenariy, matn, storis','Pick your topic and everything below will be about it: plan, script, caption, stories'],bot:'kreator_assistant_bot',w:[
 [['Еда','Taomlar','Food'],[['Рилс: ужин на семью за 50 000 сумов','Reels: 50 000 so‘mga oilaviy kechki ovqat','Reel: a family dinner for 50,000 soum'],['Карусель: 5 ошибок в тесте для самсы','Karusel: somsa xamiridagi 5 ta xato','Carousel: 5 mistakes in samsa dough'],['Рилс: рецепт мамы, снимаем её руки','Reels: onamning retsepti, qo‘llarini suratga olamiz','Reel: my mum’s recipe, filming her hands'],['Опрос в сторис: что готовить в понедельник?','Storisda so‘rovnoma: dushanba kuni nima pishiramiz?','Story poll: what should I cook on Monday?']]],
 [['Красота','Go‘zallik','Beauty'],[['Рилс: макияж за 7 минут перед работой','Reels: ishdan oldin 7 daqiqalik makiyaj','Reel: 7-minute make-up before work'],['Карусель: что лежит в косметичке мастера','Karusel: ustaning kosmetichkasida nima bor','Carousel: what’s in an artist’s bag'],['Рилс: клиентка до и после, с её согласия','Reels: mijoz oldin va keyin, roziligi bilan','Reel: a client before and after, with her consent'],['Сторис: отвечаю на вопросы об уходе','Storis: parvarish haqidagi savollarga javob','Story: answering skincare questions']]],
 [['Магазин','Do‘kon','Shop'],[['Рилс: распаковка новой партии','Reels: yangi kelgan tovarlarni ochamiz','Reel: unpacking a new delivery'],['Карусель: как выбрать размер и не ошибиться','Karusel: o‘lchamni qanday to‘g‘ri tanlash','Carousel: how to pick the right size'],['Рилс: собираем заказ от звонка до пакета','Reels: buyurtma qo‘ng‘iroqdan paketgacha','Reel: an order from call to bag'],['Сторис: две вещи, какую оставить?','Storis: ikki narsa, qaysi biri qolsin?','Story: two items, which one stays?']]],
 [['Спорт','Sport','Sport'],[['Рилс: зарядка на пять минут без инвентаря','Reels: jihozsiz besh daqiqalik mashq','Reel: a five-minute workout with no equipment'],['Карусель: 4 ошибки в приседаниях','Karusel: o‘tirib-turishdagi 4 ta xato','Carousel: 4 squat mistakes'],['Рилс: первая и десятая тренировка, что изменилось','Reels: birinchi va o‘ninchi mashg‘ulot, nima o‘zgardi','Reel: workout one and workout ten, what changed'],['Опрос в сторис: тренируетесь утром или вечером?','Storisda so‘rovnoma: ertalab shug‘ullanasizmi yoki kechqurunmi?','Story poll: do you train in the morning or the evening?']]],
 [['Отдых','Dam olish','Travel'],[['Рилс: один день в Самарканде за 20 секунд','Reels: Samarqandda bir kun, 20 soniyada','Reel: a day in Samarkand in 20 seconds'],['Карусель: что взять с собой в горы','Karusel: toqqa nimalarni olib borish kerak','Carousel: what to pack for the mountains'],['Рилс: сколько стоили выходные за городом','Reels: shahar tashqarisidagi dam olish kunlari qanchaga tushdi','Reel: what a weekend out of town cost me'],['Опрос в сторис: горы или озеро?','Storisda so‘rovnoma: tog‘mi yoki ko‘lmi?','Story poll: mountains or a lake?']]],
 [['Работа','Ish','Work'],[['Рилс: мой рабочий день за 20 секунд','Reels: ish kunim 20 soniyada','Reel: my working day in 20 seconds'],['Карусель: 3 вопроса на собеседовании и что ответить','Karusel: suhbatdagi 3 ta savol va ularga javob','Carousel: 3 interview questions and how to answer'],['Рилс: ошибка новичка в моей профессии','Reels: kasbimdagi yangi boshlovchining xatosi','Reel: a beginner’s mistake in my job'],['Сторис: спросите меня о моей работе','Storis: ishim haqida savol bering','Story: ask me about my job']]],
-[['Семья','Oila','Family'],[['Рилс: собираем ребёнка в школу за 10 минут','Reels: bolani 10 daqiqada maktabga tayyorlaymiz','Reel: ready for school in 10 minutes'],['Карусель: 5 игр дома без телефона','Karusel: telefonsiz 5 ta uy o‘yini','Carousel: 5 games to play at home without a phone'],['Рилс: бабушка показывает, как печёт лепёшки','Reels: buvim non yopishni ko‘rsatadi','Reel: grandma shows how she bakes bread'],['Опрос в сторис: во сколько у вас отбой?','Storisda so‘rovnoma: bolalaringiz soat nechada uxlaydi?','Story poll: what time is bedtime at yours?']]]]},
-{q:['Сценарий ролика на 20 секунд: обед за 30 000 сумов','20 soniyalik ssenariy: 30 000 so‘mga tushlik','A 20-second script: lunch for 30,000 soum'],b:[[['Сценарий','Ssenariy','Script'],['0–3 с. Купюры на столе. «Обед на двоих за тридцать тысяч?»\n3–8 с. Продукты крупно, рядом цены.\n8–15 с. Быстрая нарезка, сковорода, пар.\n15–18 с. Готовая тарелка. «Хватило, и ещё осталось».\n18–20 с. «Какую сумму взять завтра?»','0–3 s. Stol ustida pul. «O‘ttiz mingga ikki kishilik tushlik?»\n3–8 s. Mahsulotlar yaqindan, yonida narxi.\n8–15 s. Tez to‘g‘rash, tova, bug‘.\n15–18 s. Tayyor taom. «Yetdi, hatto ortib ham qoldi».\n18–20 s. «Ertaga qancha pulga pishiray?»','0–3 s. Banknotes on the table. “Lunch for two for thirty thousand?”\n3–8 s. Close-ups of the ingredients with their prices.\n8–15 s. Quick chopping, the pan, steam.\n15–18 s. The finished plate. “It was enough, with some left over.”\n18–20 s. “How much should I spend tomorrow?”']]]},
-{q:['Сторис на один день: пять экранов','Bir kunlik storis: beshta ekran','Stories for one day: five screens'],b:[[['Серия','Seriya','The series'],['1. Утро. Фото стола и вопрос: «Кто уже позавтракал?»\n2. Процесс. Пять секунд, как режете овощи, без слов.\n3. Опрос: «Острое или нет?»\n4. Результат. Готовое блюдо и цена продуктов.\n5. Просьба: «Пришлите фото своего ужина, лучшие покажу завтра».','1. Ertalab. Stol surati va savol: «Kim nonushta qilib bo‘ldi?»\n2. Jarayon. Besh soniya sabzavot to‘g‘raysiz, so‘zsiz.\n3. So‘rovnoma: «Achchiqmi yoki yo‘qmi?»\n4. Natija. Tayyor taom va masalliqlar narxi.\n5. Iltimos: «Kechki ovqatingiz suratini yuboring, eng yaxshilarini ertaga ko‘rsataman».','1. Morning. A photo of the table and a question: “Who’s had breakfast?”\n2. The process. Five seconds of chopping vegetables, no words.\n3. A poll: “Spicy or not?”\n4. The result. The finished dish and what it cost.\n5. A request: “Send me a photo of your dinner, I’ll show the best ones tomorrow.”']]]},
-{q:['Десять первых фраз для рилс','Reels uchun o‘nta birinchi jumla','Ten opening lines for a reel'],b:[[['Первые фразы','Birinchi jumlalar','Opening lines'],['1. Я три года делала это неправильно.\n2. Не покупайте это, пока не посмотрите.\n3. Сколько это стоит на базаре и в магазине?\n4. Мне сказали, что так нельзя. Я попробовала.\n5. Осталось десять минут до прихода гостей.\n6. Угадайте, что я положу дальше.\n7. Один продукт, три блюда.\n8. Вот что бывает, если не дать тесту отдохнуть.\n9. Бабушка увидела это и рассмеялась.\n10. Проверяю совет из комментариев.','1. Buni uch yil noto‘g‘ri qilib keldim.\n2. Buni ko‘rmaguningizcha sotib olmang.\n3. Bozorda qancha, do‘konda qancha?\n4. Bunday qilib bo‘lmaydi deyishdi. Sinab ko‘rdim.\n5. Mehmonlar kelishiga o‘n daqiqa qoldi.\n6. Endi nima solishimni toping.\n7. Bitta masalliq, uchta taom.\n8. Xamirga dam bermasangiz, mana nima bo‘ladi.\n9. Buvim buni ko‘rib kulib yubordi.\n10. Izohlardagi maslahatni sinayman.','1. I did this wrong for three years.\n2. Don’t buy this until you’ve watched.\n3. What does it cost at the bazaar and in a shop?\n4. They told me not to do this. I tried it.\n5. Ten minutes until the guests arrive.\n6. Guess what goes in next.\n7. One ingredient, three dishes.\n8. This is what happens if you don’t rest the dough.\n9. My grandma saw this and laughed.\n10. Testing a tip from the comments.']],[['Важно','Muhim','Keep in mind'],['Берите только ту фразу, которая правда про вас и ваш ролик.','Faqat o‘zingiz va rolikingiz haqida rost bo‘lgan jumlani oling.','Only use a line that is true of you and your clip.']]]},
-{q:['Подпись и хештеги к ролику об обеде','Tushlik haqidagi rolikka matn va xeshteglar','Caption and hashtags for the lunch clip'],b:[[['Подпись','Matn','Caption'],['Тридцать тысяч сумов, двое голодных и одна сковорода. Напишите в комментариях сумму, на которую приготовить завтра.\n\n#рецепты #ташкент #обед #бюджетно','O‘ttiz ming so‘m, ikki kishi va bitta tova. Ertaga qancha pulga pishiray? Izohda yozing.\n\n#retsept #toshkent #tushlik #tejamkor','Thirty thousand soum, two hungry people and one frying pan. Tell me in the comments how much I should spend tomorrow.\n\n#recipes #tashkent #lunch #budgetmeals']]]},
-{q:['Почему ролик не зашёл? 34 секунды, досмотрели 18%, 4 сохранения','Nega rolik ketmadi? 34 soniya, oxirigacha 18% ko‘rgan, 4 ta saqlash','Why did my clip flop? 34 seconds, 18% watched to the end, 4 saves'],b:[[['Где теряются зрители','Tomoshabin qayerda ketyapti','Where viewers leave'],['До конца дошёл примерно каждый пятый. Чаще всего так бывает, когда главное появляется слишком поздно. Откройте график удержания: если спад в первые три секунды, дело в начале ролика.','Oxirigacha taxminan har beshinchi odam yetib borgan. Ko‘pincha asosiy narsa kech ko‘rsatilsa shunday bo‘ladi. Ushlab qolish grafigini oching: pasayish dastlabki uch soniyada bo‘lsa, gap rolik boshida.','About one viewer in five reached the end. This often happens when the main point comes too late. Open the retention graph: if it falls in the first three seconds, the opening is the problem.']],[['Что переделать','Nimani o‘zgartirish kerak','What to change'],['1. Покажите готовый результат в первом кадре.\n2. Уберите приветствие.\n3. Сократите до 18–20 секунд.\n4. Дайте повод сохранить: список, цену или рецепт на экране.','1. Birinchi kadrda tayyor natijani ko‘rsating.\n2. Salomlashishni olib tashlang.\n3. 18–20 soniyagacha qisqartiring.\n4. Saqlash uchun sabab bering: ekranda ro‘yxat, narx yoki retsept.','1. Show the finished result in the first frame.\n2. Cut the greeting.\n3. Shorten it to 18–20 seconds.\n4. Give a reason to save it: a list, a price or a recipe on screen.']]]},
-{q:['Ближайшие праздники и идеи к ним','Yaqin bayramlar va ular uchun g‘oyalar','Upcoming holidays and ideas for them'],b:[[['Календарь','Taqvim','Calendar'],['1 января, Новый год: итоги года в девяти кадрах\n14 января, День защитников Родины: подарок отцу или брату своими руками\n8 марта, Женский день: письмо маме, читаем вслух\nОколо 10 марта, Рамазан хайит: как накрывают стол в вашей семье, точную дату объявят позже\n21 марта, Навруз: сумаляк от казана до пиалы','1-yanvar, Yangi yil: yil yakuni to‘qqiz kadrda\n14-yanvar, Vatan himoyachilari kuni: ota yoki akaga qo‘lbola sovg‘a\n8-mart, Xotin-qizlar kuni: onaga xat, ovoz chiqarib o‘qiymiz\n10-mart atrofida, Ramazon hayiti: oilangizda dasturxon qanday tuzaladi, aniq sana keyinroq e’lon qilinadi\n21-mart, Navro‘z: sumalak qozondan piyolagacha','1 January, New Year: your year in nine shots\n14 January, Defenders’ Day: a handmade gift for a father or brother\n8 March, Women’s Day: a letter to your mum, read aloud\nAround 10 March, Eid al-Fitr: how your family sets the table; the exact date is announced later\n21 March, Navruz: sumalak from the cauldron to the bowl']],[['Когда снимать','Qachon suratga olish kerak','When to film'],['За 7–10 дней до праздника, чтобы успеть выложить заранее.','Bayramdan 7–10 kun oldin, shunda oldindan joylashga ulgurasiz.','7–10 days ahead, so you can post before the day.']]]}]},
+[['Семья','Oila','Family'],[['Рилс: собираем ребёнка в школу за 10 минут','Reels: bolani 10 daqiqada maktabga tayyorlaymiz','Reel: ready for school in 10 minutes'],['Карусель: 5 игр дома без телефона','Karusel: telefonsiz 5 ta uy o‘yini','Carousel: 5 games to play at home without a phone'],['Рилс: бабушка показывает, как печёт лепёшки','Reels: buvim non yopishni ko‘rsatadi','Reel: grandma shows how she bakes bread'],['Опрос в сторис: во сколько у вас отбой?','Storisda so‘rovnoma: bolalaringiz soat nechada uxlaydi?','Story poll: what time is bedtime at yours?']]]],r:[
+{q:['План постов на неделю','Haftalik postlar rejasi','A week of posts'],y:'plan'},
+{q:['Сценарий рилс на 20 секунд','20 soniyalik Reels ssenariysi','A 20-second reel script'],y:'sc'},
+{q:['Первые фразы для рилс','Reels uchun birinchi jumlalar','Opening lines for reels'],y:'fr'},
+{q:['Подпись и хештеги','Matn va xeshteglar','Caption and hashtags'],y:'cap'},
+{q:['Сторис на один день','Bir kunlik storis','Stories for one day'],y:'st'},
+{q:['Идеи к праздникам','Bayramlar uchun g‘oyalar','Ideas for the holidays'],y:'ho'},
+{q:['Почему ролик не зашёл','Nega rolik ketmadi','Why a clip flopped'],y:'why'}]},
 photo:{n:['Фото','Surat','Photos'],d:['Снимок с телефона станет светлее и чётче, с другим фоном, цветом или эффектом','Telefondagi surat yorug‘ va tiniq bo‘ladi, foni, rangi yoki effekti o‘zgaradi','Your phone snapshot gets brighter and sharper, with a new background, colour or effect'],r:[
 {q:['Чайник на чистом белом фоне для маркетплейса','Marketpleys uchun oq fondagi choynak','A teapot on a clean white background for a marketplace'],p:'pot'},
 {q:['Торт в новогодней обстановке','Yangi yil bezagidagi tort','A cake in a New Year setting'],p:'cake'},
@@ -172,17 +511,25 @@ const end=()=>{if(over)return;over=1;T_.forEach(clearTimeout);r.classList.add('g
 liftSound(1);[[1300,()=>r.lastChild.textContent='2'],[1750,()=>r.classList.add('open')],[4300,end]].forEach(([d,f])=>T_.push(setTimeout(f,d)))}
 function lab(){const c=C[page];return tabs()+`
 <section class="band"><div class="in work"><div><h1 class="h">${T(c.n)}</h1><p style="margin-top:8px">${T(c.d)}.</p><div class="gauge"><div id="big">${flask(page)}</div><div><h3>${st(page)}</h3><p>${c.bot?t('Откройте бота и попробуйте на своём примере. Здесь можно посмотреть, как это выглядит.','Botni ochib, o‘z misolingizda sinab ko‘ring. Bu yerda qanday ko‘rinishini ko‘rasiz.','Open the bot and try it on your own example. Here you can see what it looks like.'):t('Инструмент ещё готовим. Посмотрите, каким будет результат.','Vositani hali tayyorlayapmiz. Natija qanday bo‘lishini ko‘ring.','We are still preparing this tool. See what the result will look like.')}</p></div></div>
-<div class="req">${c.r.map((r,i)=>`<button data-i="${i}" aria-pressed="${i==sel}">${T(r.q)}</button>`).join('')}</div>
+${c.w?`<h2 class="stp">${t('1. Ваша тема','1. Mavzuingiz','1. Your topic')}</h2><div class="chips tps">${c.w.map((w,i)=>`<button data-w="${i}" aria-pressed="${i==topic()}">${T(w[0])}</button>`).join('')}</div><h2 class="stp">${t('2. Что подготовить','2. Nima tayyorlaymiz','2. What to prepare')}</h2>`:''}<div class="req">${c.r.map((r,i)=>`<button data-i="${i}" aria-pressed="${i==sel}">${T(r.q)}</button>`).join('')}</div>
 ${c.bot?'<div class="row" id="tg"></div>':''}</div>
 <div class="sheet" id="out" aria-live="polite"></div></div></section>`}
 
 const empty=(h,p,x='')=>`<div class="empty ${x}">${flask(page)}<h3>${h}</h3><p>${p}</p></div>`;
 
+// the blogger's answer to request y for the chosen topic, as [heading, text] blocks
+const topic=()=>Math.min(draft.tp||0,BLOG.length-1);
+function blogger(y){const i=topic(),x=BLOG[i][L],w=C.blog.w[i][1],tri=a=>[a,a,a],reel=tri(T(w[0])),b=v=>[v,tri(x[y])];
+if(y=='sc')return[b(reel)];if(y=='cap')return[b(reel)];if(y=='st')return[b(['Пять экранов','Beshta ekran','Five screens'])];
+if(y=='fr')return[b(['Первые фразы','Birinchi jumlalar','Opening lines']),[['Важно','Muhim','Keep in mind'],['Берите только ту фразу, которая правда про вас и ваш ролик.','Faqat o‘zingiz va rolikingiz haqida rost bo‘lgan jumlani oling.','Only use a line that is true of you and your clip.']]];
+if(y=='ho')return[[['Календарь','Taqvim','Calendar'],tri(HOL.map((h,k)=>T(h)+': '+x.ho[k]).join('\n'))],[['Когда снимать','Qachon suratga olish kerak','When to film'],['За 7–10 дней до праздника, чтобы успеть выложить заранее.','Bayramdan 7–10 kun oldin, shunda oldindan joylashga ulgurasiz.','7–10 days ahead, so you can post before the day.']]];
+return[[['Пример: ролик 34 секунды, до конца досмотрели 18%','Misol: 34 soniyalik rolik, oxirigacha 18% ko‘rgan','Example: a 34-second clip, 18% watched to the end'],['До конца дошёл примерно каждый пятый. Чаще всего так бывает, когда главное появляется слишком поздно. Откройте график удержания: если спад в первые три секунды, дело в начале ролика.','Oxirigacha taxminan har beshinchi odam yetib borgan. Ko‘pincha asosiy narsa kech ko‘rsatilsa shunday bo‘ladi. Ushlab qolish grafigini oching: pasayish dastlabki uch soniyada bo‘lsa, gap rolik boshida.','About one viewer in five reached the end. This often happens when the main point comes too late. Open the retention graph: if it falls in the first three seconds, the opening is the problem.']],b(['Первый кадр для вашей темы','Mavzuingiz uchun birinchi kadr','The first frame for your topic']),[['Что ещё переделать','Yana nimani o‘zgartirish kerak','What else to change'],['1. Уберите приветствие.\n2. Сократите до 18–20 секунд.\n3. Дайте повод сохранить: список, цену или адрес на экране.','1. Salomlashishni olib tashlang.\n2. 18–20 soniyagacha qisqartiring.\n3. Saqlash uchun sabab bering: ekranda ro‘yxat, narx yoki manzil.','1. Cut the greeting.\n2. Shorten it to 18–20 seconds.\n3. Give a reason to save it: a list, a price or an address on screen.']]]}
 const PC=[['#ff6a4d','#2a1019'],['#1f3fd6','#ffffff'],['#ffc531','#2a1019']]; // poster: background, text
-function show(){const r=C[page].r[sel],o=$('#out'),bt=r.bot??C[page].bot;
+function show(){let r=C[page].r[sel];if(r.y)r=r.y=='plan'?{w:C.blog.w[topic()][1]}:{b:blogger(r.y)};const o=$('#out'),bt=r.bot??C[page].bot;
 if($('#tg'))$('#tg').innerHTML=bt?`<a class="btn" href="https://t.me/${bt}" target="_blank" rel="noopener">${t('Открыть бота','Botni ochish','Open the bot')}</a>`:`<p>${t('Это пока пример, бот такое ещё не пишет.','Bu hozircha namuna, bot buni hali yozmaydi.','This is a sample for now, the bot doesn’t write these yet.')}</p>`;let h='';
 if(r.b)h=r.b.map(b=>`<h3>${T(b[0])}</h3><pre>${T(b[1])}</pre>`).join('')+`<p style="margin-top:20px"><button class="btn alt" id="cp">${t('Скопировать','Nusxalash','Copy')}</button></p>`;
-if(r.w)h=`<div class="chips">${r.w.map((w,i)=>`<button data-w="${i}" aria-pressed="${!i}">${T(w[0])}</button>`).join('')}</div><div class="shots" id="wk"></div>`;
+if(r.w)h=`<h3>${t('План на неделю','Haftalik reja','Plan for the week')}</h3><div class="shots">${r.w.map((x,j)=>`<div><b>${[t('Пн','Du','Mon'),t('Ср','Cho','Wed'),t('Пт','Ju','Fri'),t('Вс','Yak','Sun')][j]}</b><span>${T(x)}</span></div>`).join('')}</div>`;
+if(page=='blog')h=`<p class="tm">${t('Тема: ','Mavzu: ','Topic: ')+T(C.blog.w[topic()][0])}</p>`+h;
 if(r.p)h=`<div class="ba" id="ba">${pic(r.p,t('До','Oldin','Before'),'-raw')}${pic(r.p,t('После','Keyin','After'))}</div><input type="range" id="sl" min="0" max="100" value="50" aria-label="${t('Сравнить до и после','Oldin va keyin','Compare before and after')}"><div class="lab"><span>${t('До','Oldin','Before')}</span><span>${t('После','Keyin','After')}</span></div>`;
 if(r.o)h=`<div class="poster" id="po" style="--a:${PC[sel%3][0]};--b:${PC[sel%3][1]}"><strong>${T(r.h)}</strong><em>${T(r.e)}</em>${pic(r.o)}<small>${T(r.s)}</small></div><div class="sw">${PC.map(s=>`<button data-c="${s}" style="background:${s[0]}" aria-label="${t('Цвет','Rang','Colour')} ${s[0]}"></button>`).join('')}</div>`;
 if(r.v)h=`<div class="vid" id="vi">${pic(r.v)}<p></p><u></u></div><p style="text-align:center;margin:14px auto 0"><button class="btn" id="pl"></button></p><div class="shots">${r.c.map((c,i)=>`<div><b>${i*2}–${i*2+2} ${t('с','s','s')}</b><span>${T(c)}</span></div>`).join('')}</div>`;
@@ -190,7 +537,6 @@ if(r.m)h=`<h3>${T(r.q)}</h3><div class="wave">${Array.from({length:44},(_,i)=>`<
 if(r.z)h=`<div class="quiz"><h3>${T(r.z.q)}</h3>${r.z.a.map((a,i)=>`<button data-a="${i}">${a}</button>`).join('')}<p id="ex"></p></div>`;
 o.innerHTML=h+`<p class="note">${t('Это заранее подготовленный пример.','Bu oldindan tayyorlangan namuna.','This is a sample prepared in advance.')}</p>`;
 if(r.b)$('#cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(r.b.map(x=>T(x[0])+'\n'+T(x[1])).join('\n\n'));b.textContent=t('Скопировано','Nusxalandi','Copied')}catch(x){b.textContent=t('Не получилось, выделите текст','Bo‘lmadi, matnni belgilang','That didn’t work, please select the text')}};
-if(r.w){const f=i=>{$('#wk').innerHTML=r.w[i][1].map((x,j)=>`<div><b>${[t('Пн','Du','Mon'),t('Ср','Cho','Wed'),t('Пт','Ju','Fri'),t('Вс','Yak','Sun')][j]}</b><span>${T(x)}</span></div>`).join('');o.querySelectorAll('[data-w]').forEach((b,j)=>b.setAttribute('aria-pressed',i==j))};f(0);o.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>f(+b.dataset.w))}
 if(r.p)$('#sl').oninput=e=>$('#ba').style.setProperty('--x',e.target.value+'%');
 if(r.o)o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.c.split(',');$('#po').style.setProperty('--a',a);$('#po').style.setProperty('--b',c)});
 if(r.v)film(r);if(r.m)tune(r.m);
@@ -257,7 +603,7 @@ $('#logo').href=U('home');const here=page=='study'?['study-'+K[cur].id,les<0?0:l
 for(const l of LG){const a=$('#'+l);a.href=U(...here,l);l==L?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}
 $('#app').innerHTML=page=='home'?home():page=='study'?study():page=='hall'?hall():lab();
 $('#foot').innerHTML=`<div class="in"><b class="logo">${NAME[L]}</b><p>${K.map(k=>`<a href="${U('study-'+k.id)}">${T(k.n)}</a>`).join(' · ')}</p><p>${t('Вопросы и пожелания: ','Savol va takliflar: ','Questions and ideas: ')}<a href="https://t.me/${CONTACT}" target="_blank" rel="noopener">Telegram</a></p></div>`;
-if(page=='home')windows(),lifts();if(page=='hall')return corridor();if(page=='study')lesson();else if(page!='home'){document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw();if(innerWidth<821)$('#out').scrollIntoView({block:'start',behavior:'smooth'})});show()}
+if(page=='home')windows(),lifts();if(page=='hall')return corridor();if(page=='study')lesson();else if(page!='home'){document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{draft.tp=+b.dataset.w;keep();draw();$(`[data-w="${draft.tp}"]`).focus({preventScroll:true})});document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw();if(innerWidth<821)$('#out').scrollIntoView({block:'start',behavior:'smooth'})});show()}
 const a=$('.tabs [aria-current]');if(a)$('.tabs').scrollLeft=a.offsetLeft-20}
 const open_=(p,c,n)=>{const k=K.findIndex(k=>k.id==c);page=k>=0?'study':p=='hall'||ids.includes(p)&&p!='study'?p:'home';if(k>=0)cur=k;les=n=='sertifikat'?99:n>0&&n<9?n-1:-1;sel=0;draw()};
 if(P)open_(P.p,P.c,P.n),save();
