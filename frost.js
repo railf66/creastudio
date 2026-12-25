@@ -44,7 +44,8 @@ window.frost=async(cv,n,src)=>{const im=await img(src),g=cv.getContext('webgl',{
 let ac;window.frostSound=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t0=ac.currentTime+.02,out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
  const buf=ac.createBuffer(1,ac.sampleRate*2.4,ac.sampleRate),b=buf.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1;
  const nz=(at,len,vol,type,f,q,f2)=>{const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,at);if(f2)l.frequency.exponentialRampToValueAtTime(f2,at+len);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0005,at+len);s.connect(l).connect(g).connect(out);s.start(at,Math.random()*.5,len+.05)};
- for(let i=0;i<26;i++){const k=i/26;nz(t0+k*k*1.5+Math.random()*.05,.015+Math.random()*.035,.55*(1-k*.7),'bandpass',2200+Math.random()*4200,6)}
+ for(let i=0;i<14;i++)nz(t0+i*.017+(i>6?.09:0),.03,.22+Math.random()*.25,'highpass',1500+i*160,.7); // paper note torn off
+ for(let i=0;i<26;i++){const k=i/26;nz(t0+.3+k*k*1.5+Math.random()*.05,.015+Math.random()*.035,.55*(1-k*.7),'bandpass',2200+Math.random()*4200,6)}
  nz(t0,1.9,.10,'highpass',2600,.5,700);
  [[.7,980],[1.12,1320],[1.38,860],[1.8,1560],[2.15,1180]].forEach(([d,f])=>{const o=ac.createOscillator(),g=ac.createGain(),at=t0+d;o.frequency.setValueAtTime(f*.62,at);o.frequency.exponentialRampToValueAtTime(f*1.25,at+.07);g.gain.setValueAtTime(.0005,at);g.gain.exponentialRampToValueAtTime(.2,at+.012);g.gain.exponentialRampToValueAtTime(.0005,at+.2);o.connect(g).connect(out);o.start(at);o.stop(at+.25)})}catch(e){}};
 })();
