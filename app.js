@@ -97,17 +97,20 @@ const ids=['study',...D.map(d=>d[0]).filter(i=>C[i])];let page='home',sel=0,stop
 const scene_=()=>`<img class="set" src="${A}uroki.jpg" width="1200" height="1063" loading="lazy" alt="${t('Девушка снимает завтрак на телефон','Qiz nonushtani telefonda suratga olyapti','A woman filming breakfast on her phone')}">`; // photo: Priscilla Du Preez, Unsplash License
 const ic=['s-phone','s-board','s-medal'];
 const toLab={blogger:'blog',phone:'photo',edit:'video'};
-/* ---------- course windows: frozen until touched ---------- */
+/* ---------- course windows: frozen until touched, a minute later frozen again ---------- */
+const REFREEZE=60000;
 let warm={};try{warm=JSON.parse(localStorage.kl_w||'{}')}catch(e){}
-const isWarm=i=>warm[K[i].id]||cnt(i)>0,open1=i=>isWarm(i)?t('Открыть курс','Kursni ochish','Open the course'):t('Нажмите, чтобы разморозить','Muzni eritish uchun bosing','Tap to thaw');
+const isWarm=i=>Math.abs(Date.now()-(warm[K[i].id]||0))<REFREEZE,open1=i=>isWarm(i)?t('Открыть курс','Kursni ochish','Open the course'):t('Нажмите, чтобы разморозить','Muzni eritish uchun bosing','Tap to thaw');
 function windows(){const all=[...document.querySelectorAll('.win')],still=matchMedia('(prefers-reduced-motion:reduce)').matches;let live=true;stop=()=>{live=false};
 const go=a=>{if(!live)return;a.classList.add('in_');setTimeout(()=>{if(live)location.href=a.href},still?0:380)};
-all.forEach(async a=>{const i=+a.dataset.w,cv=a.querySelector('canvas');let set,at=isWarm(i)?1:0,x=.5,y=.5,busy=false;if(!at)a.classList.add('cold');
+all.forEach(async a=>{const i=+a.dataset.w,cv=a.querySelector('canvas');let set,at=isWarm(i)?1:0,x=.5,y=.5,busy=false,icing=0;if(!at)a.classList.add('cold');
+const say=()=>a.querySelector('.hint').textContent=open1(i),later=()=>setTimeout(ice,Math.max(0,REFREEZE-(Date.now()-warm[K[i].id])));
+const ice=()=>{if(!live||busy||!set)return;const me=++icing,t0=performance.now(),f=n=>{if(!live||busy||me!=icing)return;at=still?0:Math.max(0,1-(n-t0)/7000);set(at,.5,.5,0);if(at<.55)a.classList.add('cold');at>0&&requestAnimationFrame(f)};warm[K[i].id]=0;say();requestAnimationFrame(f)};
 a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;if(at==1||busy||!set){if(busy){e.preventDefault();go(a)}return}
 e.preventDefault();busy=true;const b=cv.getBoundingClientRect();if(e.detail){x=(e.clientX-b.left)/b.width;y=(e.clientY-b.top)/b.height}
-warm[K[i].id]=1;try{localStorage.kl_w=JSON.stringify(warm)}catch(e){}a.classList.remove('cold');a.querySelector('.hint').textContent=open1(i);
-if(still){at=1;set(1);return go(a)}frostSound();const t0=performance.now(),f=n=>{if(!live)return;at=Math.min(1,(n-t0)/2600);set(at,x,y);at<1?requestAnimationFrame(f):setTimeout(()=>go(a),700)};requestAnimationFrame(f)};
-try{const s=await frost(cv,i+1,A+'frost-img.js');if(!live)return;s(at);set=s;new ResizeObserver(()=>{if(!busy)s(at)}).observe(cv)}catch(e){a.classList.remove('cold')}})}
+icing++;warm[K[i].id]=Date.now();try{localStorage.kl_w=JSON.stringify(warm)}catch(e){}a.classList.remove('cold');say();
+if(still){at=1;set(1);return go(a)}frostSound();const from=at,t0=performance.now(),f=n=>{if(!live)return;at=Math.min(1,from+(n-t0)/2600);set(at,x,y);at<1?requestAnimationFrame(f):setTimeout(()=>go(a),700)};requestAnimationFrame(f)};
+try{const s=await frost(cv,i+1,A+'frost-img.js');if(!live)return;s(at);set=s;if(at)later();new ResizeObserver(()=>{if(!busy)s(at)}).observe(cv)}catch(e){a.classList.remove('cold')}})}
 addEventListener('pageshow',e=>{if(e.persisted)draw()});
 function home(){const go=Math.max(0,K.findIndex((k,i)=>cnt(i)<k.l.length)),began=K.some((_,i)=>cnt(i)),svc=ids.filter(i=>i!='study');return `
 <section class="band hero"><div class="in"><div><h1>${t('Научитесь создавать контент с нуля','Kontent yaratishni noldan o‘rganing','Learn to make content from scratch')}</h1><p>${t('Понятные уроки для начинающих: как вести блог, снимать на телефон и монтировать ролики. Хватит телефона и десяти минут в день.','Yangi boshlovchilar uchun tushunarli darslar: blog yuritish, telefonda suratga olish va rolik montaji. Telefon va kuniga o‘n daqiqa kifoya.','Clear lessons for beginners: running a blog, filming on your phone and editing your clips. A phone and ten minutes a day are enough.')}</p><a class="btn" href="${U('study-'+K[go].id,next(go))}">${began?t('Продолжить курс','Kursni davom ettirish','Continue the course'):t('Начать первый урок','Birinchi darsni boshlash','Start the first lesson')}</a></div><nav class="shelf three">${K.map((k,i)=>`<a href="${U('study-'+k.id)}">${flask(k.id,fill(i))}<i></i><span>${T(k.n)}</span><small>${cnt(i)+t(' из ',' / ',' of ')+k.l.length+t(' уроков',' dars',' lessons')}</small></a>`).join('')}</nav></div></section>

@@ -1,7 +1,7 @@
-// Frost on the course windows. frost(canvas,n) draws it and returns set(t,x,y): t 0 = frozen, 1 = thawed, x,y = where the finger touched (0..1).
+// Frost on the course windows. frost(canvas,n) draws it and returns set(t,x,y,wet): wet 0 = no melt water (freezing again), t 0 = frozen, 1 = thawed, x,y = where the finger touched (0..1).
 (()=>{
 const VS='attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}';
-const FS=`precision highp float;varying vec2 u;uniform sampler2D tx;uniform vec2 sz,c;uniform float t,n;
+const FS=`precision highp float;varying vec2 u;uniform sampler2D tx;uniform vec2 sz,c;uniform float t,n,wt;
 float h1(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 void main(){
@@ -19,13 +19,13 @@ void main(){
   float hy=(h1(vec2(n,k))*.45+pow(clamp((t-st)/(1.-st),0.,1.),1.6)*1.5)*sz.y,w=2.6+2.2*r,dx=abs(px.x-x);if(t>st){
   float top=h1(vec2(n,k))*.45*sz.y;run=max(run,smoothstep(w,w*.4,dx)*step(px.y,hy)*step(top,px.y));
   vec2 b=(px-vec2(x,hy))/vec2(w*1.25,w*1.7);bead=max(bead,smoothstep(1.,.75,length(b))*(.35+.65*smoothstep(.55,.1,length(b+vec2(.3,.35)))));}}
- m+=run*.5*step(.01,t);
+ run*=wt;bead*=wt;m+=run*.5*step(.01,t);
  float keep=smoothstep(34.,0.,ed+nz*48.-co*.6)*.9;                  // a little frost stays in the corners
  float left=max(th*(1.-smoothstep(-.12,.5,m-th*.55)),th*keep*smoothstep(1.,.0,t*.35));
  float haze=(.40+.16*nz)*(1.-smoothstep(-.18,.22,m))+run*0.;
  // small drops left on the wet glass
  vec2 g=px/13.,id=floor(g),f=fract(g)-.5;float r2=h1(id+n*5.);vec2 o=(vec2(h1(id+9.),h1(id+4.))-.5)*.5;float R=.10+.22*r2*step(.45,r2),dl=length((f-o)*vec2(1.,.9));
- float wet=smoothstep(.0,.25,m)*(1.-smoothstep(.55,1.05,t+r2*.25-.12))*step(.45,r2);
+ float wet=smoothstep(.0,.25,m)*(1.-smoothstep(.55,1.05,t+r2*.25-.12))*step(.45,r2)*wt;
  float drop=smoothstep(R,R*.75,dl)*wet,lit=smoothstep(R*.55,0.,length(f-o+vec2(R*.3,R*.38)));
  vec3 ice=mix(vec3(.60,.79,.95),vec3(1.),smoothstep(.25,1.,max(cr*(.6+.6*nz),rim*fe*1.1)));
  float A=clamp(left*1.12+haze*(1.-left),0.,1.);vec3 C=ice*A;
@@ -38,8 +38,8 @@ window.frost=async(cv,n,src)=>{const im=await img(src),g=cv.getContext('webgl',{
  g.linkProgram(P);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,'p');g.vertexAttribPointer(g.getAttribLocation(P,'p'),2,g.FLOAT,false,0,0);
  g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);
  const U=k=>g.getUniformLocation(P,k);
- return (t,x=.5,y=.5)=>{const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(1.5,devicePixelRatio||1),W=Math.round(w*r),H=Math.round(h*r);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}g.viewport(0,0,W,H);
-  g.uniform2f(U('sz'),w,h);g.uniform2f(U('c'),x,y);g.uniform1f(U('t'),t);g.uniform1f(U('n'),n);g.drawArrays(g.TRIANGLES,0,3)}};
+ return (t,x=.5,y=.5,wet=1)=>{const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(1.5,devicePixelRatio||1),W=Math.round(w*r),H=Math.round(h*r);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}g.viewport(0,0,W,H);
+  g.uniform2f(U('sz'),w,h);g.uniform2f(U('c'),x,y);g.uniform1f(U('t'),t);g.uniform1f(U('wt'),wet);g.uniform1f(U('n'),n);g.drawArrays(g.TRIANGLES,0,3)}};
 // ice crackle, soft hiss and a few drops; made on the spot, no sound files
 let ac;window.frostSound=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t0=ac.currentTime+.02,out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
  const buf=ac.createBuffer(1,ac.sampleRate*2.4,ac.sampleRate),b=buf.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1;
