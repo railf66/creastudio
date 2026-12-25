@@ -123,3 +123,4 @@ header,.hero{background:#a81b4a linear-gradient(105deg,#d8343f,#b01c4c 48%,#6d12
 .wave b{background:linear-gradient(#ff7a6a,#a81b4a)}.sheet .also a{color:#9c1646}
 .list{border-top-color:var(--rim)}.list span{color:#fff1f5}.list small{color:var(--soft)}
 #big{border-radius:18px}#big,.ovf{background:radial-gradient(closest-side,#ffffff38,#fff0)}.ovf{background-size:100% 320px;background-repeat:no-repeat}.shelf small{display:block;padding:0 5px;line-height:1.25}
+.win h3 i{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px #8a5a16;font:700 15px 'Golos Text',sans-serif;text-shadow:none;vertical-align:2px}
