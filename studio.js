@@ -12,8 +12,9 @@ bw:{r:x=>S(x,.85),sat:0,grain:9,vig:.18},
 sharp:{r:x=>S(x,.18),sat:1.04,sharp:1.1},
 dull:{r:x=>x**1.9*.86,sat:.8}};
 // the picture cut to w x h (middle of the frame), with an effect
-window.photoFx=(im,w,h,name)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.max(w/iw,h/ih);
-x.imageSmoothingQuality='high';x.drawImage(im,(w-iw*k)/2,(h-ih*k)/2,iw*k,ih*k);const f=FX[name];if(!f)return c;
+// fy: which part of a tall photo to keep, 0 top, 1 bottom
+window.photoFx=(im,w,h,name,fy=.5)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true}),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.max(w/iw,h/ih);
+x.imageSmoothingQuality='high';x.drawImage(im,(w-iw*k)/2,(h-ih*k)*fy,iw*k,ih*k);const f=FX[name];if(!f)return c;
 const id=x.getImageData(0,0,w,h),d=id.data,R=curve(f.r),G=curve(f.g||f.r),B=curve(f.b||f.r),sat=f.sat??1,vig=f.vig||0,gr=f.grain||0;
 if(f.sharp){const q=document.createElement('canvas'),z=q.getContext('2d',{willReadFrequently:true}),s=2;q.width=w;q.height=h;z.imageSmoothingQuality='high';const m=document.createElement('canvas');m.width=w/s|0;m.height=h/s|0;m.getContext('2d').drawImage(c,0,0,m.width,m.height);z.drawImage(m,0,0,w,h);const b=z.getImageData(0,0,w,h).data;for(let i=0;i<d.length;i++)if(i%4<3)d[i]=clamp(d[i]+(d[i]-b[i])*f.sharp)}
 let seed=7;for(let y=0,i=0;y<h;y++){const dy=(y/h-.5)*2;for(let u=0;u<w;u++,i+=4){let r=R[d[i]],g=G[d[i+1]],b=B[d[i+2]];const l=r*.299+g*.587+b*.114;let m=1;if(vig){const dx=(u/w-.5)*2,q=(dx*dx+dy*dy)/2;m=1-vig*q*q*1.6}
@@ -29,6 +30,14 @@ const g=x.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'#0000');g.addColorS
 const s=(caps[i]||'').trim();if(!s)return;const k=W/720,a=still?1:ease(lim((p-.12)/.35));x.font=`700 ${Math.round(44*k)}px "Golos Text",sans-serif`;x.textAlign='center';x.textBaseline='middle';
 const l=wrap(x,s,W*.74),lh=56*k,bw=Math.max(...l.map(v=>x.measureText(v).width))+64*k,bh=l.length*lh+36*k,cy=H*.8+(1-a)*26*k;x.globalAlpha=a;x.fillStyle='#fffdf8';x.beginPath();x.roundRect?x.roundRect((W-bw)/2,cy-bh/2,bw,bh,20*k):x.rect((W-bw)/2,cy-bh/2,bw,bh);x.fill();
 x.fillStyle='#2a1019';l.forEach((v,j)=>x.fillText(v,W/2,cy+(j-(l.length-1)/2)*lh+2*k));x.globalAlpha=1};
+// a poster: colour field with the words, picture beside it (wide) or below it
+window.posterDraw=(c,W,H,im,o)=>{c.width=W;c.height=H;const x=c.getContext('2d'),wide=W>H,[bg,ink]=o.col,u=Math.min(W,H)/1080,pad=78*u,tw=wide?W*.5:W,ph=wide?H:H*.56;
+x.fillStyle=bg;x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';const pw=wide?W-tw:W,p=photoFx(im,Math.round(pw),Math.round(ph),'',o.fy);x.drawImage(p,W-pw,H-ph,pw,ph);
+x.fillStyle=ink;x.textBaseline='alphabetic';x.textAlign='left';const max=tw-pad*2,room=(wide?H:H-ph)-pad*2,fit=(s,f,size,lines)=>{let z=size,l;do{x.font=f.replace('$',z);l=wrap(x,s,max);if(l.length<=lines&&l.every(v=>x.measureText(v).width<=max))break;z-=2}while(z>16);return[z,l]};
+const btn=o.s.trim(),bz=46*u,bh=btn?bz*2.1:0;let [hz,hl]=fit(o.h.trim(),'700 $px Unbounded,sans-serif',(H>W*1.5?112:98)*u,3),[ez,el]=fit(o.e.trim(),'500 $px "Golos Text",sans-serif',56*u,3);
+const need=()=>hl.length*hz*1.1+(el.length?el.length*ez*1.35+ez*.6:0)+(wide&&bh?bh+30*u:bh*.5);while(need()>room&&hz>30*u){hz*=.95;ez*=.98;x.font=`700 ${hz}px Unbounded,sans-serif`;hl=wrap(x,o.h.trim(),max);x.font=`500 ${ez}px "Golos Text",sans-serif`;el=wrap(x,o.e.trim(),max)}
+let y=wide?(H-need())/2:pad+(room-need())*.3;x.font=`700 ${hz}px Unbounded,sans-serif`;hl.forEach(l=>{y+=hz*1.1;x.fillText(l,pad,y-hz*.2)});y+=ez*.6;x.font=`500 ${ez}px "Golos Text",sans-serif`;el.forEach(l=>{y+=ez*1.35;x.fillText(l,pad,y-ez*.35)});
+if(btn){let z=bz;do x.font=`700 ${z}px "Golos Text",sans-serif`;while(x.measureText(btn).width>max-60*u&&(z-=1)>14);const w=x.measureText(btn).width+64*u,by=wide?y+30*u:H-ph-bh/2;x.fillStyle=ink;x.beginPath();x.roundRect?x.roundRect(pad,by,w,bh,bh/2):x.rect(pad,by,w,bh);x.fill();x.fillStyle=bg;x.textBaseline='middle';x.fillText(btn,pad+32*u,by+bh/2+z*.04)}};
 // plays the clip once into a recorder; resolves with a Blob (mp4 where the browser can, webm elsewhere)
 window.clipFile=(pics,caps,tick)=>new Promise((ok,no)=>{const c=document.createElement('canvas');c.width=720;c.height=1280;if(!c.captureStream||!window.MediaRecorder)return no(Error('old'));
 const type=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));if(!type)return no(Error('old'));
