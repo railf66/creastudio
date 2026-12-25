@@ -6,7 +6,7 @@ const P=window.P||null,A=P?'/':'',CONTACT='Fattrail'; // P = {l,p,c,n} on the bu
 const U=(id,n,l=L)=>{const c=id.startsWith('study-')&&id.slice(6);if(!P)return '#'+id+(n?'-'+n:'');return (l=='ru'?'/':'/'+l+'/')+(id=='home'?'':c?c+'/'+(n?n+'/':''):'lab/'+id+'/')};
 let L=P?P.l:'ru';try{if(!P)L=localStorage.kl_l||'ru';if(!['ru','uz','en'].includes(L))L='ru';}catch(e){}
 const save=()=>{try{localStorage.kl_l=L}catch(e){}};
-const LG=['ru','uz','en'],T=a=>a[LG.indexOf(L)],t=(...a)=>T(a),$=s=>document.querySelector(s);
+const LG=['ru','uz','en'],T=a=>{const x=a[LG.indexOf(L)];return typeof x=='string'?x.replace(/(\d) (?=\d{3})/g,'$1\u00a0'):x},t=(...a)=>T(a),$=s=>document.querySelector(s);
 
 /* ---------- drawings ---------- */
 const top_=[112,108,66,56],half=[y=>y<96?13:13+(y-96)*.449,y=>y<86?13:Math.sqrt(Math.max(0,5256-(y-162)**2)),()=>58.5,y=>y<204?30.5:Math.sqrt(Math.max(0,930-(y-204)**2))];
@@ -182,7 +182,8 @@ function cert(o,k){const left=k.l.length-cnt(cur);if(left){o.innerHTML=`<div cla
 const d=new Date();o.innerHTML=`<h1>${t('Ваш сертификат','Sertifikatingiz','Your certificate')}</h1><label for="who">${t('Имя для сертификата','Sertifikat uchun ism','Name for the certificate')}</label><input id="who" maxlength="40" autocomplete="name"><div class="cert">${flask(k.id,1)}<span>${NAME[L]}</span><strong id="cn"></strong><span>${t('за пройденный курс и выполненную практику','kursni tugatdi va barcha amaliyotni bajardi','completed the course and all its practice')}</span><h3>${T(k.n)}</h3><span>${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}</span></div><p class="note">${t('Это сертификат нашего курса, не государственный документ. Сохраните его скриншотом.','Bu kursimiz sertifikati, davlat hujjati emas. Skrinshot qilib saqlab oling.','This is our own course certificate, not a state document. Save it as a screenshot.')}</p><p style="margin-top:16px"><a class="btn" href="${U(toLab[k.id])}">${t('Попробовать в лаборатории','Laboratoriyada sinab ko‘rish','Try it in the lab')}</a></p>`;
 const w=$('#who'),f=()=>$('#cn').textContent=w.value||t('Ваше имя','Ismingiz','Your name');w.value=draft.who||'';w.oninput=()=>{draft.who=w.value;keep();f()};f()}
 
-function draw(){stop();stop=()=>{};document.documentElement.lang=L;
+const JEWEL={blogger:'#8a3fd0',phone:'#0d86a0',edit:'#d42a6c',blog:'#3450e6',photo:'#0c877f',design:'#b05f08',video:'#b3249b',music:'#6c42dd',text:'#11815a',sell:'#cf2c46'}; // liquid colours, dark enough for white text
+function draw(){stop();document.body.style.setProperty('--ac',JEWEL[page=='study'?K[cur].id:page]||'#c2337a');stop=()=>{};document.documentElement.lang=L;
 $('#logo').innerHTML='<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M9 2H19V11L26 26Q27 30 23 30H5Q1 30 2 26L9 11Z" fill="#fff" stroke="#2a1019" stroke-width="2.5"/><path d="M6 20H22L25 27Q25 29 23 29H5Q3 29 3 27Z" fill="#1f3fd6"/></svg><span>'+NAME[L]+'<small>'+t('Учимся создавать контент','Kontent yaratishni o‘rganamiz','Learning to make content')+'</small></span>';
 $('#logo').href=U('home');const here=page=='study'?['study-'+K[cur].id,les<0?0:les==99?'sertifikat':les+1]:[page,0];
 for(const l of LG){const a=$('#'+l);a.href=U(...here,l);l==L?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}
