@@ -55,5 +55,6 @@ const start=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac
 window.liftSound=up=>{try{const[g,t]=start();if(!up){tone(g,t,1319,.7,.16);return air(g,t+.05,.95,.3,320,520)}air(g,t+.3,1.4,.3,520,320);tone(g,t+1.8,62,3.2,.3,'triangle',92);tone(g,t+1.8,124,3.2,.05,'sawtooth',184);air(g,t+1.8,3.2,.12,200,420);
 [523,587,659,784,880,1047,1175,1319].forEach((f,i)=>tone(g,t+2.4+i*.3,f,1.2,.045));for(const[f,d]of[[1047,4.8],[1319,4.8],[784,5.12]])tone(g,t+d,f,1.1,.14);air(g,t+5.2,1.7,.3,320,520);
 [523,659,784,1047,1319,1568].forEach((f,i)=>tone(g,t+6+i*.16,f,2.6,.07));return()=>g.gain.setTargetAtTime(0,g.context.currentTime,.12)}catch(e){}};
+window.pourSound=()=>{try{const[g,t]=start();air(g,t+.1,2,.22,500,1500);for(let i=0;i<22;i++){const f=320+i*24+Math.random()*160;tone(g,t+.25+i*.085+Math.random()*.03,f,.1,.05,'sine',f*1.5)}[784,1047,1319].forEach((f,i)=>tone(g,t+2.15+i*.09,f,1,.06))}catch(e){}};
 window.doorSound=()=>{try{const[g,t]=start();air(g,t,.05,1.3,2600,1500);air(g,t+.09,.06,1,1200,700);air(g,t+.16,1,.2,260,480);[523,659,784,1047].forEach((f,i)=>tone(g,t+.35+i*.09,f,1.3,.07))}catch(e){}};
 })();
