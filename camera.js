@@ -4,7 +4,7 @@
 // "0–3 с. Closed box. «It came today»" -> {n: seconds, act: what to show, say: what to say}
 const steps=(s,quote)=>s.split('\n').map(l=>{const m=l.match(/^(\d+)[–-](\d+) \S+? (.*)$/);if(!m)return null;const say=[...m[3].matchAll(quote)].map(q=>q[1]).join(' ');return{n:m[2]-m[1],say,act:m[3].replace(quote,'').replace(/^[\s.]+|\s+(?=\.)|\s+$/g,'').replace(/\.\.+$/,'.')}}).filter(Boolean);
 window.scenes=(s)=>steps(s,/[«“]([^»”]+)[»”]/g);
-const W=720,H=1280,TYPES=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+const W=720,H=1280,TYPES=window.VTYPES=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01F,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
 // looks: colour layers over the picture, [blend mode, colour or '' for the picture itself, strength]. ctx.filter would be shorter but Safari has none
 const LOOKS=[[['Обычный','Oddiy','Plain'],[]],[['Сочный','Yorqin','Vivid'],[['soft-light','',.6]]],[['Тёплый вечер','Iliq oqshom','Warm evening'],[['soft-light','#ff9a3c',.55],['screen','#3a1800',.5]]],[['Как в кино','Kinodagidek','Like in films'],[['soft-light','#0f5f78',.6],['multiply','#e9dccb',.6]]],[['Чёрно-белый','Oq-qora','Black and white'],[['saturation','#808080',1],['overlay','#808080',.35]]]];
 // k: {list, t, save(name, file), noSave(error), canSend(file), name}. Returns a function that closes it

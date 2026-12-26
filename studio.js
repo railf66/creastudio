@@ -26,8 +26,11 @@ function wrap(x,s,max){const o=[];let l='';for(const w of s.split(/\s+/)){if(l&&
 window.clipFrame=(x,W,H,pics,caps,n,still)=>{const i=Math.min(3,Math.floor(n/STEP)),p=n-i*STEP;x.globalAlpha=1;x.fillStyle='#1a0812';x.fillRect(0,0,W,H);
 const put=(j,q,a)=>{const m=pics[j];if(!m)return;const z=still?1:1.02+.13*(j%2?1-q:q),w=W*z,h=H*z;x.globalAlpha=a;x.drawImage(m,(W-w)/2+(still?0:(j%2?-1:1)*W*.012*(q-.5)),(H-h)/2,w,h)};
 const mix=i?ease(lim(p/.4)):1;if(mix<1)put(i-1,1+p/STEP*.15,1);put(i,p/STEP,mix);x.globalAlpha=1;
+capDraw(x,W,H,caps[i],still?1:ease(lim((p-.12)/.35)))};
+// a caption near the bottom of the frame, a = how far it has appeared
+window.capDraw=(x,W,H,cap,a)=>{const s=(cap||'').trim();if(!s)return;
 const g=x.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'#0000');g.addColorStop(1,'#000a');x.fillStyle=g;x.fillRect(0,H*.6,W,H*.4);
-const s=(caps[i]||'').trim();if(!s)return;const k=W/720,a=still?1:ease(lim((p-.12)/.35));x.font=`700 ${Math.round(44*k)}px "Golos Text",sans-serif`;x.textAlign='center';x.textBaseline='middle';
+const k=W/720;x.font=`700 ${Math.round(44*k)}px "Golos Text",sans-serif`;x.textAlign='center';x.textBaseline='middle';
 const l=wrap(x,s,W*.74),lh=56*k,bw=Math.max(...l.map(v=>x.measureText(v).width))+64*k,bh=l.length*lh+36*k,cy=H*.8+(1-a)*26*k;x.globalAlpha=a;x.fillStyle='#fffdf8';x.beginPath();x.roundRect?x.roundRect((W-bw)/2,cy-bh/2,bw,bh,20*k):x.rect((W-bw)/2,cy-bh/2,bw,bh);x.fill();
 x.fillStyle='#2a1019';l.forEach((v,j)=>x.fillText(v,W/2,cy+(j-(l.length-1)/2)*lh+2*k));x.globalAlpha=1};
 // a poster: colour field with the words, picture beside it (wide) or below it
