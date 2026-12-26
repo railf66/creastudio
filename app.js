@@ -497,12 +497,12 @@ e.preventDefault();busy=true;const b=cv.getBoundingClientRect();if(e.detail){x=(
 icing++;warm[K[i].id]=Date.now();try{localStorage.kl_w=JSON.stringify(warm)}catch(e){}a.classList.remove('cold');a.classList.add('tear');say();
 if(still){at=1;set(1);return go(a)}frostSound();const from=at,t0=performance.now(),f=n=>{if(!live)return;at=Math.min(1,from+Math.max(0,n-t0-350)/2600);set(at,x,y);at<1?requestAnimationFrame(f):setTimeout(()=>go(a),700)};requestAnimationFrame(f)};
 try{const s=await frost(cv,i+1,A+'frost-img.js');if(!live)return;s(at);set=s;if(at)later();new ResizeObserver(()=>{if(!busy)s(at)}).observe(cv)}catch(e){a.classList.remove('cold')}})}
-/* the yellow note on the middle window: 30 s after the page opens (and once it is on screen) the magnet gives up and the note flutters down */
-const DROP=30000;
-function drop(a,alive,still){const n=a.querySelector('.nb'),p=a.querySelector('.pane'),t0=performance.now();let down=false;
+/* the yellow note on the middle window: 4 s after the window comes on screen the magnet gives up and the note flutters down */
+const DROP=4000;
+function drop(a,alive,still){const n=a.querySelector('.nb'),p=a.querySelector('.pane'),now=()=>performance.now();let down=false,since=0;
 const y=()=>p.clientHeight-n.parentNode.offsetTop-n.offsetTop-n.offsetHeight-22,lie=()=>{n.style.translate=`26px ${y()}px`;n.style.rotate='-6deg'};
 const seen=()=>{const b=n.getBoundingClientRect(),q=p.getBoundingClientRect();return !document.hidden&&b.top>0&&b.bottom+Math.min(260,(q.bottom-b.bottom)*.6)<innerHeight};
-const tm=setInterval(()=>{if(!alive())return clearInterval(tm);if(performance.now()-t0<DROP||!a.classList.contains('cold')||!seen())return;clearInterval(tm);down=true;const h=y();
+const tm=setInterval(()=>{if(!alive())return clearInterval(tm);if(!a.classList.contains('cold')||!seen()){since=0;return}since=since||now();if(now()-since<DROP)return;clearInterval(tm);down=true;const h=y();
 if(still){n.animate({opacity:[1,0]},500).onfinish=()=>{lie();n.animate({opacity:[0,1]},500)};return}
 const k=(o,x,v,r,s,e)=>({offset:o,translate:`${x}px ${v}px`,rotate:r+'deg',scale:`1 ${s}`,easing:e||'ease-in-out'});
 lie();n.animate([k(0,0,0,4,1),k(.07,1,3,13,1),k(.13,0,3,-3,1),k(.19,2,5,10,1,'ease-in'),k(.36,46,h*.2,-19,.86),k(.55,-26,h*.47,17,.9),k(.73,50,h*.72,-15,.86),k(.89,14,h*.95,7,.95,'ease-in'),k(.95,24,h,-8,1),k(1,26,h,-6,1)],{duration:3600})},300);
