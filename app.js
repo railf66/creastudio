@@ -489,14 +489,14 @@ const notes=i=>`<div class="nts"><div class="nt na"><b>${t('Памятка','Esl
 function windows(){const all=[...document.querySelectorAll('.win')],still=matchMedia('(prefers-reduced-motion:reduce)').matches;let live=true;stop=()=>{live=false};
 const go=a=>{if(!live)return;a.classList.add('in_');setTimeout(()=>{if(live)location.href=a.href},still?0:380)};
 if(all[1])drop(all[1],()=>live,still);
-all.forEach(async a=>{const i=+a.dataset.w,cv=a.querySelector('canvas');let set,at=isWarm(i)?1:0,x=.5,y=.5,busy=false,icing=0;if(!at)a.classList.add('cold');
+all.forEach(async a=>{const i=+a.dataset.w,cv=a.querySelector('canvas');let set,at=isWarm(i)?1:0,x=.5,y=.5,busy=false,icing=0,cool;if(!at)a.classList.add('cold');
 const say=()=>a.querySelector('.hint').textContent=open1(i),later=()=>setTimeout(ice,Math.max(0,REFREEZE-(Date.now()-warm[K[i].id])));
-const ice=()=>{if(!live||busy||!set)return;const me=++icing,t0=performance.now(),f=n=>{if(!live||busy||me!=icing)return;at=still?0:Math.max(0,1-(n-t0)/7000);set(at,.5,.5,0);if(at<.3){a.classList.remove('tear');a.classList.add('cold')}at>0&&requestAnimationFrame(f)};warm[K[i].id]=0;say();requestAnimationFrame(f)};
+const ice=()=>{if(!live||busy||!set)return;cool();const me=++icing,t0=performance.now(),f=n=>{if(!live||busy||me!=icing)return;at=still?0:Math.max(0,1-(n-t0)/7000);set(at,.5,.5,0);if(at<.3){a.classList.remove('tear');a.classList.add('cold')}at>0&&requestAnimationFrame(f)};warm[K[i].id]=0;say();requestAnimationFrame(f)};
 a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;if(at==1||busy||!set){if(busy){e.preventDefault();go(a)}return}
 e.preventDefault();busy=true;const b=cv.getBoundingClientRect();if(e.detail){x=(e.clientX-b.left)/b.width;y=(e.clientY-b.top)/b.height}
 icing++;warm[K[i].id]=Date.now();try{localStorage.kl_w=JSON.stringify(warm)}catch(e){}a.classList.remove('cold');a.classList.add('tear');say();
 if(still){at=1;set(1);return go(a)}frostSound();const from=at,t0=performance.now(),f=n=>{if(!live)return;at=Math.min(1,from+Math.max(0,n-t0-350)/2600);set(at,x,y);at<1?requestAnimationFrame(f):setTimeout(()=>go(a),700)};requestAnimationFrame(f)};
-try{const s=await frost(cv,i+1,A+'frost-img.js');if(!live)return;s(at);set=s;if(at)later();new ResizeObserver(()=>{if(!busy)s(at)}).observe(cv)}catch(e){a.classList.remove('cold')}})}
+try{const s=await frost(cv,i+1,A+'frost-img.js');if(!live)return;s(at);set=s;cool=breath(a,cv,s,()=>live&&!busy&&at==0);if(at)later();new ResizeObserver(()=>{if(!busy)s(at)}).observe(cv)}catch(e){a.classList.remove('cold')}})}
 /* the yellow note on the middle window: 4 s after the window comes on screen the magnet gives up and the note flutters down */
 const DROP=4000;
 function drop(a,alive,still){const n=a.querySelector('.nb'),p=a.querySelector('.pane'),now=()=>performance.now();let down=false,since=0;
@@ -507,6 +507,16 @@ if(still){n.animate({opacity:[1,0]},500).onfinish=()=>{lie();n.animate({opacity:
 const k=(o,x,v,r,s,e)=>({offset:o,translate:`${x}px ${v}px`,rotate:r+'deg',scale:`1 ${s}`,easing:e||'ease-in-out'});
 lie();n.animate([k(0,0,0,4,1),k(.07,1,3,13,1),k(.13,0,3,-3,1),k(.19,2,5,10,1,'ease-in'),k(.36,46,h*.2,-19,.86),k(.55,-26,h*.47,17,.9),k(.73,50,h*.72,-15,.86),k(.89,14,h*.95,7,.95,'ease-in'),k(.95,24,h,-8,1),k(1,26,h,-6,1)],{duration:3600})},300);
 new ResizeObserver(()=>{if(down)lie()}).observe(p)}
+/* a warm cursor or finger melts a light trail in the frost, in a few seconds it freezes again; nothing runs while nobody touches the glass */
+function breath(a,cv,set,ok){const W=48,H=72,v=new Float32Array(W*H),out=new Uint8Array(W*H);let on=false,px,py,last=0,was=0,hot=false;
+const dab=(x,y,add)=>{const w=cv.clientWidth,h=cv.clientHeight,R=30,cx=W/w,cy=H/h;for(let j=Math.max(0,Math.floor((y-R)*cy));j<Math.min(H,(y+R)*cy);j++)for(let i=Math.max(0,Math.floor((x-R)*cx));i<Math.min(W,(x+R)*cx);i++){
+const d=Math.hypot((i+.5)/cx-x,(j+.5)/cy-y)/R;if(d>=1)continue;const f=(1-d*d)*(1-d*d),k=j*W+i;v[k]=add?Math.min(1.25,v[k]+f*add):Math.max(v[k],f*.95)}};
+const step=n=>{if(!ok()){on=false;return}const dt=Math.min(.1,(n-last)/1000);last=n;if(hot&&n-was<1500)dab(px,py,dt*1.6);let any=0;for(let k=0;k<v.length;k++)if(v[k]>0){v[k]=Math.max(0,v[k]-dt/5);out[k]=Math.min(255,v[k]*255);any|=out[k]}set.warm(out);any?requestAnimationFrame(step):on=false};
+const move=(x,y,first)=>{if(!ok())return;const b=cv.getBoundingClientRect();x-=b.left;y-=b.top;if(x<-9||y<-9||x>b.width+9||y>b.height+9){hot=false;return}
+if(hot&&!first){const L=Math.hypot(x-px,y-py),m=Math.ceil(L/12);for(let i=1;i<=m;i++)dab(px+(x-px)*i/m,py+(y-py)*i/m)}else dab(x,y);px=x;py=y;hot=true;was=performance.now();if(!on){on=true;last=was;requestAnimationFrame(step)}};
+a.addEventListener('pointermove',e=>{if(e.pointerType!='touch')move(e.clientX,e.clientY)});a.addEventListener('pointerleave',()=>hot=false);
+for(const k of['touchstart','touchmove'])a.addEventListener(k,e=>move(e.touches[0].clientX,e.touches[0].clientY,k=='touchstart'),{passive:true});for(const k of['touchend','touchcancel'])a.addEventListener(k,()=>hot=false,{passive:true});
+return()=>{v.fill(0);out.fill(0);set.cool()}}
 addEventListener('pageshow',e=>{if(e.persisted)draw()});
 function home(){const go=Math.max(0,K.findIndex((k,i)=>cnt(i)<k.l.length));return `
 <section class="band hero"><div class="in"><div><h1>${t('Научитесь создавать контент с нуля','Kontent yaratishni noldan o‘rganing','Learn to make content from scratch')}</h1><p>${t('Понятные уроки для начинающих: как вести блог, снимать на телефон и монтировать ролики. Хватит телефона и десяти минут в день.','Yangi boshlovchilar uchun tushunarli darslar: blog yuritish, telefonda suratga olish va rolik montaji. Telefon va kuniga o‘n daqiqa kifoya.','Clear lessons for beginners: running a blog, filming on your phone and editing your clips. A phone and ten minutes a day are enough.')}</p></div><nav class="shelf three">${K.map((k,i)=>`<a href="${U('study-'+k.id)}">${flask(k.id,fill(i))}<i></i><span>${T(k.n)}</span><small>${cnt(i)+t(' из ',' / ',' of ')+k.l.length+t(' уроков',' dars',' lessons')}</small></a>`).join('')}</nav></div></section>

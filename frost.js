@@ -1,7 +1,10 @@
 // Frost on the course windows. frost(canvas,n) draws it and returns set(t,x,y,wet): wet 0 = no melt water (freezing again), t 0 = frozen, 1 = thawed, x,y = where the finger touched (0..1).
 (()=>{
 const VS='attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}';
-const FS=`precision highp float;varying vec2 u;uniform sampler2D tx;uniform vec2 sz,c;uniform float t,n,wt;
+// the warm trail of a finger or cursor: mk = where it is warm (0..1); thin ice goes first, thick crystals last and come back first
+const WARM=`uniform sampler2D mk;vec4 warm(vec4 c,vec2 u){float m=texture2D(mk,u).r,th=smoothstep(.45,1.,c.g),k=1.-smoothstep(th*.5+.04,th*.5+.42,m),e=k*(1.-k)*4.;c*=mix(k,1.,.05);return c+vec4(.9,.97,1.,1.)*e*.16*(1.-c.a);}`;
+const FS2=`precision mediump float;varying vec2 u;uniform sampler2D ic;${WARM}void main(){gl_FragColor=warm(texture2D(ic,vec2(u.x,1.-u.y)),u);}`;
+const FS=`precision highp float;varying vec2 u;uniform sampler2D tx;${WARM}uniform vec2 sz,c;uniform float t,n,wt;
 float h1(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 void main(){
@@ -31,15 +34,20 @@ void main(){
  float A=clamp(left*1.12+haze*(1.-left),0.,1.);vec3 C=ice*A;
  float w2=max(drop*(.16+.75*lit),bead*.8*step(.01,t)*(1.-smoothstep(.93,1.,t)));C+=vec3(.93,.98,1.)*w2*(1.-A);A+=w2*(1.-A);
  float front=smoothstep(.16,.0,abs(m-.05))*(1.-t)*step(.01,t)*.35;C+=vec3(1.)*front*(1.-A);A+=front*(1.-A);
- gl_FragColor=vec4(C,A);}`;
+ gl_FragColor=warm(vec4(C,A),u);}`;
 let load;const img=src=>load||(load=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=window.FROST};s.onerror=no;document.head.append(s)}));
 window.frost=async(cv,n,src)=>{const im=await img(src),g=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,preserveDrawingBuffer:true});if(!g)throw Error('no webgl');
- const P=g.createProgram();for(const[k,x]of[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]]){const s=g.createShader(k);g.shaderSource(s,x);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(P,s)}
- g.linkProgram(P);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(P,0,'p');g.vertexAttribPointer(g.getAttribLocation(P,'p'),2,g.FLOAT,false,0,0);
- g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);
- const U=k=>g.getUniformLocation(P,k);
- return (t,x=.5,y=.5,wet=1)=>{const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(1.5,devicePixelRatio||1),W=Math.round(w*r),H=Math.round(h*r);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}g.viewport(0,0,W,H);
-  g.uniform2f(U('sz'),w,h);g.uniform2f(U('c'),x,y);g.uniform1f(U('t'),t);g.uniform1f(U('wt'),wet);g.uniform1f(U('n'),n);g.drawArrays(g.TRIANGLES,0,3)}};
+ const prog=f=>{const P=g.createProgram();for(const[k,x]of[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,f]]){const s=g.createShader(k);g.shaderSource(s,x);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(P,s)}g.bindAttribLocation(P,0,'p');g.linkProgram(P);return P};
+ const P=prog(FS),Q=prog(FS2),U=k=>g.getUniformLocation(P,k);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+ // texture 0 = ice picture, 1 = warm trail (48x72), 2 = the finished frozen window, so that a trail costs one light pass per frame
+ [0,1,2].forEach(i=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v)});
+ g.activeTexture(g.TEXTURE0);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.pixelStorei(g.UNPACK_ALIGNMENT,1);
+ const trail=a=>{g.activeTexture(g.TEXTURE1);g.texImage2D(g.TEXTURE_2D,0,g.LUMINANCE,48,72,0,g.LUMINANCE,g.UNSIGNED_BYTE,a)},cold=new Uint8Array(48*72);let kept=false;trail(cold);
+ g.useProgram(P);g.uniform1i(U('tx'),0);g.uniform1i(U('mk'),1);g.useProgram(Q);g.uniform1i(g.getUniformLocation(Q,'mk'),1);g.uniform1i(g.getUniformLocation(Q,'ic'),2);
+ const set=(t,x=.5,y=.5,wet=1)=>{kept=false;g.useProgram(P);const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(1.5,devicePixelRatio||1),W=Math.round(w*r),H=Math.round(h*r);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}g.viewport(0,0,W,H);
+  g.uniform2f(U('sz'),w,h);g.uniform2f(U('c'),x,y);g.uniform1f(U('t'),t);g.uniform1f(U('wt'),wet);g.uniform1f(U('n'),n);g.drawArrays(g.TRIANGLES,0,3)};
+ // warm(a): a = Uint8Array 48x72, how warm each spot of the frozen window is
+ set.warm=a=>{if(!kept){trail(cold);set(0);g.activeTexture(g.TEXTURE2);g.copyTexImage2D(g.TEXTURE_2D,0,g.RGBA,0,0,cv.width,cv.height,0);kept=true}trail(a);g.useProgram(Q);g.drawArrays(g.TRIANGLES,0,3)};set.cool=()=>trail(cold);return set};
 // ice crackle, soft hiss and a few drops; made on the spot, no sound files
 let ac;window.frostSound=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t0=ac.currentTime+.02,out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
  const buf=ac.createBuffer(1,ac.sampleRate*2.4,ac.sampleRate),b=buf.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1;
