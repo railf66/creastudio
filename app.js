@@ -488,6 +488,7 @@ const isWarm=i=>Math.abs(Date.now()-(warm[K[i].id]||0))<REFREEZE,open1=i=>isWarm
 const notes=i=>`<div class="nts"><div class="nt na"><b>${t('Памятка','Eslatma','To do')}</b><ol>${[['Читаете урок','Darsni o‘qiysiz','Read the lesson'],['Делаете задание','Topshiriqni bajarasiz','Do the task'],['После 8 уроков сертификат!','8 darsdan keyin sertifikat!','8 lessons and a certificate!']].map(x=>`<li>${T(x)}</li>`).join('')}</ol></div><div class="nt nb">${T([['С каждым уроком колба наполняется','Har darsda kolba to‘lib boradi','Each lesson fills the flask'],['Хватит телефона, даже недорогого','Telefon kifoya, arzoni ham bo‘ladi','Any phone will do, even a cheap one'],['Можно и без компьютера','Kompyutersiz ham bo‘ladi','No computer needed'] ][i])}</div></div>`;
 function windows(){const all=[...document.querySelectorAll('.win')],still=matchMedia('(prefers-reduced-motion:reduce)').matches;let live=true;stop=()=>{live=false};
 const go=a=>{if(!live)return;a.classList.add('in_');setTimeout(()=>{if(live)location.href=a.href},still?0:380)};
+if(all[1])drop(all[1],()=>live,still);
 all.forEach(async a=>{const i=+a.dataset.w,cv=a.querySelector('canvas');let set,at=isWarm(i)?1:0,x=.5,y=.5,busy=false,icing=0;if(!at)a.classList.add('cold');
 const say=()=>a.querySelector('.hint').textContent=open1(i),later=()=>setTimeout(ice,Math.max(0,REFREEZE-(Date.now()-warm[K[i].id])));
 const ice=()=>{if(!live||busy||!set)return;const me=++icing,t0=performance.now(),f=n=>{if(!live||busy||me!=icing)return;at=still?0:Math.max(0,1-(n-t0)/7000);set(at,.5,.5,0);if(at<.3){a.classList.remove('tear');a.classList.add('cold')}at>0&&requestAnimationFrame(f)};warm[K[i].id]=0;say();requestAnimationFrame(f)};
@@ -496,6 +497,16 @@ e.preventDefault();busy=true;const b=cv.getBoundingClientRect();if(e.detail){x=(
 icing++;warm[K[i].id]=Date.now();try{localStorage.kl_w=JSON.stringify(warm)}catch(e){}a.classList.remove('cold');a.classList.add('tear');say();
 if(still){at=1;set(1);return go(a)}frostSound();const from=at,t0=performance.now(),f=n=>{if(!live)return;at=Math.min(1,from+Math.max(0,n-t0-350)/2600);set(at,x,y);at<1?requestAnimationFrame(f):setTimeout(()=>go(a),700)};requestAnimationFrame(f)};
 try{const s=await frost(cv,i+1,A+'frost-img.js');if(!live)return;s(at);set=s;if(at)later();new ResizeObserver(()=>{if(!busy)s(at)}).observe(cv)}catch(e){a.classList.remove('cold')}})}
+/* the yellow note on the middle window: 30 s after the page opens (and once it is on screen) the magnet gives up and the note flutters down */
+const DROP=30000;
+function drop(a,alive,still){const n=a.querySelector('.nb'),p=a.querySelector('.pane'),t0=performance.now();let down=false;
+const y=()=>p.clientHeight-n.parentNode.offsetTop-n.offsetTop-n.offsetHeight-22,lie=()=>{n.style.translate=`26px ${y()}px`;n.style.rotate='-6deg'};
+const seen=()=>{const b=n.getBoundingClientRect(),q=p.getBoundingClientRect();return !document.hidden&&b.top>0&&b.bottom+Math.min(260,(q.bottom-b.bottom)*.6)<innerHeight};
+const tm=setInterval(()=>{if(!alive())return clearInterval(tm);if(performance.now()-t0<DROP||!a.classList.contains('cold')||!seen())return;clearInterval(tm);down=true;const h=y();
+if(still){n.animate({opacity:[1,0]},500).onfinish=()=>{lie();n.animate({opacity:[0,1]},500)};return}
+const k=(o,x,v,r,s,e)=>({offset:o,translate:`${x}px ${v}px`,rotate:r+'deg',scale:`1 ${s}`,easing:e||'ease-in-out'});
+lie();n.animate([k(0,0,0,4,1),k(.07,1,3,13,1),k(.13,0,3,-3,1),k(.19,2,5,10,1,'ease-in'),k(.36,46,h*.2,-19,.86),k(.55,-26,h*.47,17,.9),k(.73,50,h*.72,-15,.86),k(.89,14,h*.95,7,.95,'ease-in'),k(.95,24,h,-8,1),k(1,26,h,-6,1)],{duration:3600})},300);
+new ResizeObserver(()=>{if(down)lie()}).observe(p)}
 addEventListener('pageshow',e=>{if(e.persisted)draw()});
 function home(){const go=Math.max(0,K.findIndex((k,i)=>cnt(i)<k.l.length));return `
 <section class="band hero"><div class="in"><div><h1>${t('Научитесь создавать контент с нуля','Kontent yaratishni noldan o‘rganing','Learn to make content from scratch')}</h1><p>${t('Понятные уроки для начинающих: как вести блог, снимать на телефон и монтировать ролики. Хватит телефона и десяти минут в день.','Yangi boshlovchilar uchun tushunarli darslar: blog yuritish, telefonda suratga olish va rolik montaji. Telefon va kuniga o‘n daqiqa kifoya.','Clear lessons for beginners: running a blog, filming on your phone and editing your clips. A phone and ten minutes a day are enough.')}</p></div><nav class="shelf three">${K.map((k,i)=>`<a href="${U('study-'+k.id)}">${flask(k.id,fill(i))}<i></i><span>${T(k.n)}</span><small>${cnt(i)+t(' из ',' / ',' of ')+k.l.length+t(' уроков',' dars',' lessons')}</small></a>`).join('')}</nav></div></section>
