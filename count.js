@@ -15,6 +15,7 @@
   function src(){
     var tg=window.Telegram&&window.Telegram.WebApp;
     if(tg&&tg.initData)return 'tg';
+    try{if(sessionStorage.getItem('tg'))return 'tg'}catch(e){}
     var r=document.referrer||'';
     if(!r)return 'direct';
     var h='';try{h=new URL(r).hostname}catch(e){}
