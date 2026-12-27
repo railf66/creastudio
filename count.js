@@ -32,9 +32,18 @@
     try{fetch(u,{mode:'no-cors',keepalive:true})}catch(e){}
   }
   var d=today(), path=location.pathname.replace(/index\.html$/,'')||'/', extra='';
-  if(get('sc_day')!==d){set('sc_day',d);extra+='&d=1&s='+src()}
-  if(!get('sc_first')){set('sc_first',d);extra+='&n=1'}
-  hit('&e=open&p='+encodeURIComponent(path)+extra);
+  // роботы открывают страницу и уходят, поэтому человек считается после первого касания, прокрутки, движения мыши или клавиши
+  function seen(){try{return sessionStorage.getItem('sc_hum')==='1'}catch(e){return false}}
+  var sent=false, EV=['pointerdown','pointermove','touchstart','wheel','keydown'];
+  function open(){
+    if(sent)return; sent=true;
+    EV.forEach(function(k){removeEventListener(k,human,true)});
+    if(get('sc_day')!==d){set('sc_day',d);extra+='&d=1&s='+src()}
+    if(!get('sc_first')){set('sc_first',d);extra+='&n=1'}
+    hit('&e=open&p='+encodeURIComponent(path)+extra);
+  }
+  function human(ev){if(!ev.isTrusted)return;try{sessionStorage.setItem('sc_hum','1')}catch(e){}open()}
+  if(seen())open(); else EV.forEach(function(k){addEventListener(k,human,{capture:true,passive:true})});
   window.csHit=function(e){hit('&e='+e)}; // урок пройден (lesson) или весь курс (cert)
   // нажатие на бота/контакт: ссылки Telegram, WhatsApp, Instagram, телефон (не чаще раза в 3 секунды)
   var last=0;
