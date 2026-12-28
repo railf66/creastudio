@@ -50,7 +50,7 @@
   var last=0;
   document.addEventListener('click',function(ev){
     var a=ev.target&&ev.target.closest&&ev.target.closest('a[href]'); if(!a)return;
-    if(!/t\.me\/|telegram\.me\/|wa\.me\/|whatsapp|instagram\.com\/|^tel:/i.test(a.getAttribute('href')||''))return;
+    if(!/t\.me\/(?!share)|telegram\.me\/|wa\.me\/|whatsapp|instagram\.com\/|^tel:/i.test(a.getAttribute('href')||''))return;
     var n=Date.now(); if(n-last<3000)return; last=n;
     hit('&e=click');
   },true);
